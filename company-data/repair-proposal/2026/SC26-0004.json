@@ -1,0 +1,55 @@
+{
+  "id": "SC26-0004",
+  "employeeId": "1002",
+  "employeeName": "Trần Thị Kim Loan",
+  "department": "Phòng HCNS",
+  "location": "Phòng ăn khách",
+  "issueDescription": "Bình nóng lạnh hỏng vòi nóng",
+  "status": "pending_manager",
+  "steps": [
+    {
+      "step": 1,
+      "title": "Bạn gửi đề xuất",
+      "roleRequired": "employee",
+      "approverId": "1002",
+      "approverName": "Trần Thị Kim Loan",
+      "status": "completed",
+      "updatedAt": "2026-11-30T09:24:12.718Z",
+      "comment": "Đã gửi đề xuất sửa chữa lên hệ thống"
+    },
+    {
+      "step": 2,
+      "title": "Trưởng bộ phận duyệt",
+      "subTitle": "qua email",
+      "roleRequired": "manager",
+      "approverId": "1867",
+      "approverName": "Trương Anh Như Quỳnh",
+      "approverEmail": "Quynh.truong@longkhai.com.vn",
+      "status": "pending"
+    },
+    {
+      "step": 3,
+      "title": "Cơ điện sửa chữa",
+      "roleRequired": "maintenance",
+      "status": "pending"
+    },
+    {
+      "step": 4,
+      "title": "Bạn xác nhận hoàn tất",
+      "subTitle": "tab \"Theo dõi đề xuất\"",
+      "roleRequired": "creator",
+      "approverId": "1002",
+      "approverName": "Trần Thị Kim Loan",
+      "status": "pending"
+    }
+  ],
+  "currentStepIndex": 1,
+  "createdAt": "2026-11-30T09:24:12.718Z",
+  "updatedAt": "2026-11-30T09:24:12.718Z",
+  "emailRelayUrl": "https://script.google.com/macros/s/AKfycbwae17eQ6M6fj6SG3o_n3z8AdDCIdt4Ki_pqkjt4XkccWpMtb6OHSmjvvtyzPbU3_bOLQ/exec",
+  "emailConfig": {
+    "googleScriptUrl": "https://script.google.com/macros/s/AKfycbwae17eQ6M6fj6SG3o_n3z8AdDCIdt4Ki_pqkjt4XkccWpMtb6OHSmjvvtyzPbU3_bOLQ/exec",
+    "senderName": "Cổng Thông Tin Long Khải",
+    "portalBaseUrl": "https://longkhai-portal.vercel.app"
+  }
+}
