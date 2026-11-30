@@ -13,7 +13,7 @@
   "mainGroup": "pregnant_medicine",
   "foodDetails": "Bánh + Sữa hoặc Trái cây + Sữa",
   "complianceCommitment": true,
-  "status": "approved",
+  "status": "confirmed",
   "steps": [
     {
       "stepName": "Trưởng bộ phận",
@@ -36,5 +36,17 @@
   ],
   "currentStepIndex": 2,
   "createdAt": "2026-11-21T04:25:19.222Z",
-  "updatedAt": "2026-11-21T04:26:16.172Z"
+  "updatedAt": "2026-11-30T00:58:44.052Z",
+  "guardName": "Trương Văn Hùng",
+  "guardNote": "Đã kiểm tra thực phẩm đảm bảo ATVSTP, đóng gói kín",
+  "confirmedAt": "2026-11-30T00:58:44.052Z",
+  "entryLogs": [
+    {
+      "id": "LOG-1796000324103",
+      "guardName": "Trương Văn Hùng",
+      "action": "confirmed",
+      "note": "Đã kiểm tra thực phẩm đảm bảo ATVSTP, đóng gói kín",
+      "timestamp": "2026-11-30T00:58:44.052Z"
+    }
+  ]
 }
