@@ -5,7 +5,7 @@
   "department": "Phòng HCNS",
   "location": "Tầng 1 phòng kiểm hàng",
   "issueDescription": "Cái rèm cửa  bị hỏng phòng linh hay kiểm hàng",
-  "status": "maintenance_pending",
+  "status": "pending_confirmation",
   "steps": [
     {
       "step": 1,
@@ -33,7 +33,11 @@
       "step": 3,
       "title": "Cơ điện sửa chữa",
       "roleRequired": "maintenance",
-      "status": "pending"
+      "status": "completed",
+      "approverId": "2409",
+      "approverName": "Trịnh Anh Tài",
+      "updatedAt": "2026-12-03T04:10:09.081Z",
+      "comment": "Đã sửa chữa xong và bàn giao cho người sử dụng"
     },
     {
       "step": 4,
@@ -45,9 +49,9 @@
       "status": "pending"
     }
   ],
-  "currentStepIndex": 2,
+  "currentStepIndex": 3,
   "createdAt": "2026-12-02T01:12:55.660Z",
-  "updatedAt": "2026-12-02T07:54:09.100Z",
+  "updatedAt": "2026-12-03T04:10:09.081Z",
   "emailRelayUrl": "https://script.google.com/macros/s/AKfycbwae17eQ6M6fj6SG3o_n3z8AdDCIdt4Ki_pqkjt4XkccWpMtb6OHSmjvvtyzPbU3_bOLQ/exec",
   "emailConfig": {
     "googleScriptUrl": "https://script.google.com/macros/s/AKfycbwae17eQ6M6fj6SG3o_n3z8AdDCIdt4Ki_pqkjt4XkccWpMtb6OHSmjvvtyzPbU3_bOLQ/exec",
@@ -57,5 +61,9 @@
   "managerId": "1867",
   "managerName": "Trương Anh Như Quỳnh",
   "managerApprovedAt": "2026-12-02T07:54:09.100Z",
-  "managerComment": "Chuyển BP Cơ điện ktra và sửa chữa"
+  "managerComment": "Chuyển BP Cơ điện ktra và sửa chữa",
+  "maintenanceStaffId": "2409",
+  "maintenanceStaffName": "Trịnh Anh Tài",
+  "maintenanceCompletedAt": "2026-12-03T04:10:09.081Z",
+  "maintenanceNotes": "Đã hoàn tất sửa chữa"
 }
