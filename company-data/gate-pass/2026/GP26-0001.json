@@ -1,0 +1,59 @@
+{
+  "id": "GP26-0001",
+  "employeeId": "1116",
+  "employeeName": "Nguyễn Thị Diễm Thúy",
+  "department": "Phân xưởng hoàn thành",
+  "purpose": "CN - Thai sản/Con nhỏ",
+  "passType": "personal",
+  "timeType": "nghi_dau_gio",
+  "reasonCategory": "ca_nhan",
+  "specificReason": "CN - Thai sản/Con nhỏ",
+  "maternitySubType": "di_tre",
+  "fromDate": "2026-12-03",
+  "toDate": "2026-12-05",
+  "shift": "Ca HC (08:00 - 16:30)",
+  "hasAssets": false,
+  "assets": [],
+  "requireTeamLeader": true,
+  "requireManager": true,
+  "teamLeaderApproverId": "1114",
+  "teamLeaderApproverName": "Từ Thị Phú Minh",
+  "managerApproverId": "2265",
+  "managerApproverName": "Trần Lê Hữu Lực",
+  "hrApproverId": "1867",
+  "hrApproverName": "Trương Anh Như Quỳnh",
+  "currentStepIndex": 0,
+  "steps": [
+    {
+      "stepName": "Tổ trưởng phê duyệt",
+      "roleRequired": "team_leader",
+      "approverId": "1114",
+      "approverName": "Từ Thị Phú Minh",
+      "status": "pending"
+    },
+    {
+      "stepName": "Trưởng bộ phận phê duyệt",
+      "roleRequired": "manager",
+      "approverId": "2265",
+      "approverName": "Trần Lê Hữu Lực",
+      "status": "pending"
+    },
+    {
+      "stepName": "Trưởng phòng HCNS phê duyệt & Cấp mã QR",
+      "roleRequired": "hr",
+      "approverId": "1867",
+      "approverName": "Trương Anh Như Quỳnh",
+      "status": "pending"
+    },
+    {
+      "stepName": "Bảo vệ xác nhận ra/vào cổng",
+      "roleRequired": "security",
+      "approverName": "Bảo vệ cổng",
+      "status": "pending"
+    }
+  ],
+  "status": "pending",
+  "qrCodeData": "https://longkhai-portal.vercel.app/scan-confirm?type=gate_pass&id=GP26-0001",
+  "createdAt": "2026-12-03T06:43:43.187Z",
+  "updatedAt": "2026-12-03T06:43:43.187Z"
+}
