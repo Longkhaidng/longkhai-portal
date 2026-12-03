@@ -820,12 +820,14 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "1116",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-03T06:17:56.568Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "1118",
