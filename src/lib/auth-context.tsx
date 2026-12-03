@@ -278,6 +278,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }
     }
 
+    // Phiếu Ra - Vào Cổng: mở quyền cho nhân viên C&B (2818) và Trưởng phòng HCNS (1867)
+    if (category === 'gate_pass') {
+      if (
+        currentUser.id === '2818' ||
+        currentUser.role === 'cb' ||
+        currentUser.id === '1867'
+      ) {
+        return true;
+      }
+    }
+
     // Strict role-based & category-based permissions configured by Admin
     if (Array.isArray(currentUser.permissions)) {
       return currentUser.permissions.includes(category);

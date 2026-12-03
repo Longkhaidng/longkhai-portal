@@ -5,6 +5,7 @@ import { resolveServerGitHubConfig } from '@/lib/server-github';
 import { GitHubService } from '@/lib/github-api';
 import nodemailer from 'nodemailer';
 import { checkFoodQrValidity } from '@/types/food-registration';
+import { isMaternityGatePass, checkMaternityGatePassValidity } from '@/types/gatePass';
 
 const BASE_DIR = path.join(process.cwd(), 'company-data');
 const TMP_DIR = path.join('/tmp', 'company-data');
@@ -293,7 +294,7 @@ export async function POST(req: NextRequest) {
       if (doc.status === 'pending') {
         return NextResponse.json({
           success: false,
-          message: 'Phiếu này CHƯA ĐƯỢC TRƯỞNG BỘ PHẬN PHÊ DUYỆT! Bảo vệ không thể xác nhận cho ra cổng.',
+          message: 'Phiếu này CHƯA ĐƯỢC PHÊ DUYỆT ĐẦY ĐỦ! Bảo vệ không thể xác nhận.',
           record: doc,
         }, { status: 400 });
       }
@@ -301,29 +302,75 @@ export async function POST(req: NextRequest) {
       if (doc.status === 'rejected') {
         return NextResponse.json({
           success: false,
-          message: 'Phiếu này ĐÃ BỊ TRƯỞNG BỘ PHẬN TỪ CHỐI!',
+          message: 'Phiếu này ĐÃ BỊ TỪ CHỐI!',
           record: doc,
         }, { status: 400 });
       }
 
+      const isMaternity = isMaternityGatePass(doc);
+      if (isMaternity) {
+        const validity = checkMaternityGatePassValidity(doc);
+        if (!validity.isValid) {
+          return NextResponse.json({
+            success: false,
+            message: validity.message || 'Phiếu không trong thời gian hiệu lực.',
+            record: doc,
+          }, { status: 400 });
+        }
+      }
+
       if (action === 'depart') {
-        const newStatus = doc.timeType === 'nghi_cuoi_gio' ? 'completed' : 'departed';
+        const newStatus = isMaternity
+          ? 'approved'
+          : doc.timeType === 'nghi_cuoi_gio'
+          ? 'completed'
+          : 'departed';
         doc.status = newStatus;
         doc.actualDepartureTime = actualTime || now;
         doc.securityDepartureGuardId = finalGuard;
         doc.updatedAt = now;
 
-        resultMessage = doc.timeType === 'nghi_cuoi_gio'
-          ? `✓ Bảo vệ đã xác nhận giờ RA CỔNG (Nghỉ cuối giờ) cho nhân viên ${doc.employeeName} lúc ${currentTimeVN}. Phiếu đã hoàn tất!`
-          : `✓ Bảo vệ đã xác nhận giờ RA CỔNG cho nhân viên ${doc.employeeName} lúc ${currentTimeVN} thành công!`;
+        if (isMaternity) {
+          doc.maternityScanLogs = [
+            ...(doc.maternityScanLogs || []),
+            {
+              id: `GPLOG-${Date.now()}`,
+              action: 'depart',
+              guardId: (body as any).guardId,
+              guardName: finalGuard,
+              timestamp: actualTime || now,
+              note: (note || '').trim() || 'Xác nhận về sớm ra cổng (Thai sản/Con nhỏ)',
+            },
+          ];
+          resultMessage = `✓ Bảo vệ đã xác nhận cho nhân viên ${doc.employeeName} RA CỔNG (Về sớm - Thai sản/Con nhỏ) lúc ${currentTimeVN}.`;
+        } else {
+          resultMessage = doc.timeType === 'nghi_cuoi_gio'
+            ? `✓ Bảo vệ đã xác nhận giờ RA CỔNG (Nghỉ cuối giờ) cho nhân viên ${doc.employeeName} lúc ${currentTimeVN}. Phiếu đã hoàn tất!`
+            : `✓ Bảo vệ đã xác nhận giờ RA CỔNG cho nhân viên ${doc.employeeName} lúc ${currentTimeVN} thành công!`;
+        }
 
       } else if (action === 'return') {
-        doc.status = 'completed';
+        doc.status = isMaternity ? 'approved' : 'completed';
         doc.actualReturnTime = actualTime || now;
         doc.securityReturnGuardId = finalGuard;
         doc.updatedAt = now;
 
-        resultMessage = `✓ Bảo vệ đã xác nhận giờ VÀO CỔNG LẠI cho nhân viên ${doc.employeeName} lúc ${currentTimeVN}. Phiếu đã hoàn tất!`;
+        if (isMaternity) {
+          doc.maternityScanLogs = [
+            ...(doc.maternityScanLogs || []),
+            {
+              id: `GPLOG-${Date.now()}`,
+              action: 'return',
+              guardId: (body as any).guardId,
+              guardName: finalGuard,
+              timestamp: actualTime || now,
+              note: (note || '').trim() || 'Xác nhận đi trễ vào cổng (Thai sản/Con nhỏ)',
+            },
+          ];
+          resultMessage = `✓ Bảo vệ đã xác nhận cho nhân viên ${doc.employeeName} VÀO CỔNG (Đi trễ - Thai sản/Con nhỏ) lúc ${currentTimeVN}.`;
+        } else {
+          resultMessage = `✓ Bảo vệ đã xác nhận giờ VÀO CỔNG LẠI cho nhân viên ${doc.employeeName} lúc ${currentTimeVN}. Phiếu đã hoàn tất!`;
+        }
       } else {
         return NextResponse.json({ success: false, message: 'Thao tác không hợp lệ đối với phiếu ra vào cổng' }, { status: 400 });
       }

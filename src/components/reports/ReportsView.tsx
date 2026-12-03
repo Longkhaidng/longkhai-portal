@@ -30,6 +30,7 @@ import {
 import { formatDate, formatDateTime, sortNewestFirst } from '@/lib/utils';
 import { LEAVE_TYPE_LABELS } from '@/types/leave';
 import { ISSUE_TYPE_LABELS } from '@/types/attendance';
+import { isMaternityGatePass, getMaternitySubTypeLabel } from '@/types/gatePass';
 import { RepairProposal, REPAIR_STATUS_LABELS, REPAIR_STATUS_BADGES } from '@/types/repair';
 import { PCCCDevice, PCCCInspection, PCCC_CATEGORIES, formatPCCCDate } from '@/types/pccc';
 import { OLD_TO_NEW_PERIODIC_IDS } from '@/lib/periodic-inspection-data';
@@ -271,9 +272,14 @@ export function ReportsView() {
           (gp.shift && gp.shift.toLowerCase().includes(q));
         if (!match) return false;
       }
-      const gpDate = (gp.actualDepartureTime || gp.estimatedDepartureTime || gp.createdAt || '').slice(0, 10);
-      if (fromDate && gpDate && gpDate < fromDate) return false;
-      if (toDate && gpDate && gpDate > toDate) return false;
+      if (gp.fromDate && gp.toDate) {
+        if (fromDate && gp.toDate < fromDate) return false;
+        if (toDate && gp.fromDate > toDate) return false;
+      } else {
+        const gpDate = (gp.actualDepartureTime || gp.estimatedDepartureTime || gp.createdAt || '').slice(0, 10);
+        if (fromDate && gpDate && gpDate < fromDate) return false;
+        if (toDate && gpDate && gpDate > toDate) return false;
+      }
       return true;
     }));
   }, [gatePasses, departmentFilter, statusFilter, searchTerm, fromDate, toDate]);
@@ -920,21 +926,28 @@ export function ReportsView() {
           gp.hasAssets && gp.assets && gp.assets.length > 0
             ? gp.assets.map((a) => `${a.name} (${a.quantity})`).join(', ')
             : '';
+        const isMat = isMaternityGatePass(gp);
+        const purposeText = isMat
+          ? `${gp.purpose} (${getMaternitySubTypeLabel(gp.maternitySubType)}: Từ ${formatDate(gp.fromDate)} - ${formatDate(gp.toDate)})`
+          : gp.purpose;
         const depTime = gp.actualDepartureTime
           ? formatDateTime(gp.actualDepartureTime)
+          : isMat && gp.maternitySubType === 've_som'
+          ? `Áp dụng ${formatDate(gp.fromDate)} - ${formatDate(gp.toDate)}`
           : gp.timeType === 'nghi_dau_gio'
           ? ''
           : gp.estimatedDepartureTime && gp.status === 'approved'
           ? `Dự kiến ${formatDateTime(gp.estimatedDepartureTime)}`
           : '';
-        const retTime =
-          gp.timeType === 'nghi_cuoi_gio'
-            ? ''
-            : gp.actualReturnTime
-            ? formatDateTime(gp.actualReturnTime)
-            : gp.estimatedReturnTime && gp.status === 'approved'
-            ? `Dự kiến ${formatDateTime(gp.estimatedReturnTime)}`
-            : '';
+        const retTime = isMat && gp.maternitySubType === 'di_tre'
+          ? (gp.actualReturnTime ? formatDateTime(gp.actualReturnTime) : `Áp dụng ${formatDate(gp.fromDate)} - ${formatDate(gp.toDate)}`)
+          : gp.timeType === 'nghi_cuoi_gio'
+          ? ''
+          : gp.actualReturnTime
+          ? formatDateTime(gp.actualReturnTime)
+          : gp.estimatedReturnTime && gp.status === 'approved'
+          ? `Dự kiến ${formatDateTime(gp.estimatedReturnTime)}`
+          : '';
         const statusStr =
           gp.status === 'approved'
             ? 'Đã duyệt'
@@ -952,7 +965,7 @@ export function ReportsView() {
           gp.id,
           empText,
           gp.department,
-          gp.purpose,
+          purposeText,
           assetStr,
           gp.shift || '',
           depTime,
@@ -1914,7 +1927,14 @@ export function ReportsView() {
                         {gp.employeeName} ({gp.employeeId})
                       </td>
                       <td className="p-2 border">{gp.department}</td>
-                      <td className="p-2 border">{gp.purpose}</td>
+                      <td className="p-2 border">
+                        <div>{gp.purpose}</div>
+                        {isMaternityGatePass(gp) && (
+                          <div className="text-[11px] font-semibold text-pink-600 dark:text-pink-400 mt-0.5">
+                            {getMaternitySubTypeLabel(gp.maternitySubType)} &bull; Từ {formatDate(gp.fromDate)} - {formatDate(gp.toDate)}
+                          </div>
+                        )}
+                      </td>
                       <td className="p-2 border">
                         {gp.hasAssets && gp.assets && gp.assets.length > 0 ? (
                           <span className="font-semibold text-amber-700 dark:text-amber-400">
@@ -1928,6 +1948,8 @@ export function ReportsView() {
                       <td className="p-2 border text-center">
                         {gp.actualDepartureTime
                           ? formatDateTime(gp.actualDepartureTime)
+                          : isMaternityGatePass(gp) && gp.maternitySubType === 've_som'
+                          ? `Áp dụng ${formatDate(gp.fromDate)} - ${formatDate(gp.toDate)}`
                           : gp.timeType === 'nghi_dau_gio'
                           ? ''
                           : gp.estimatedDepartureTime && gp.status === 'approved'
@@ -1935,7 +1957,9 @@ export function ReportsView() {
                           : ''}
                       </td>
                       <td className="p-2 border text-center">
-                        {gp.timeType === 'nghi_cuoi_gio'
+                        {isMaternityGatePass(gp) && gp.maternitySubType === 'di_tre'
+                          ? (gp.actualReturnTime ? formatDateTime(gp.actualReturnTime) : `Áp dụng ${formatDate(gp.fromDate)} - ${formatDate(gp.toDate)}`)
+                          : gp.timeType === 'nghi_cuoi_gio'
                           ? ''
                           : gp.actualReturnTime
                           ? formatDateTime(gp.actualReturnTime)

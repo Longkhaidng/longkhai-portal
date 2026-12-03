@@ -9,9 +9,14 @@ import {
   GatePassStatus,
   GatePassTimeType,
   GatePassReasonCategory,
+  MaternitySubType,
+  MATERNITY_REASON,
   PERSONAL_REASONS,
   GATE_PASS_SHIFTS,
   OTHER_GATE_PASS_SHIFTS,
+  isMaternityGatePass,
+  getMaternitySubTypeLabel,
+  checkMaternityGatePassValidity,
 } from '@/types/gatePass';
 import { ApprovalStep } from '@/types/leave';
 import {
@@ -34,10 +39,11 @@ import {
   Trash2,
   RotateCcw,
   ChevronRight,
+  Download,
 } from 'lucide-react';
 import { formatDate, formatDateTime, generateDocId, capitalizeFirstLetter } from '@/lib/utils';
 import { generateQrDataUrl, getQrConfirmUrl } from '@/lib/qr';
-import { dispatchApprovalEmail, dispatchCBNotificationEmail } from '@/lib/email';
+import { dispatchApprovalEmail, dispatchCBNotificationEmail, dispatchMaternityCBNotificationEmail } from '@/lib/email';
 import { ToastContainer, useToast } from '@/components/common/Toast';
 import {
   filterUserGatePasses,
@@ -45,6 +51,7 @@ import {
   isSuperAdminOrBOD,
   isSameDepartment,
   isSecurityRole,
+  isHRHead,
   DocumentScope,
 } from '@/lib/permissions';
 
@@ -57,9 +64,23 @@ export function GatePassView() {
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const isBOD = isSuperAdminOrBOD(currentUser);
   const isSecurity = isSecurityRole(currentUser);
-  const canManageOthers = isApproverRole(currentUser) || isSecurity;
+  const isViewerHRHead = isHRHead(currentUser);
+  const isViewerCB = currentUser?.role === 'cb' || currentUser?.id === '2818';
+  const canManageOthers =
+    isApproverRole(currentUser) ||
+    isSecurity ||
+    isViewerHRHead ||
+    currentUser?.role === 'hr' ||
+    isViewerCB;
   const [scopeFilter, setScopeFilter] = useState<DocumentScope>(() =>
-    isApproverRole(currentUser) || isSecurity ? 'all' : 'my'
+    isApproverRole(currentUser) ||
+    isSecurity ||
+    isHRHead(currentUser) ||
+    currentUser?.role === 'hr' ||
+    currentUser?.role === 'cb' ||
+    currentUser?.id === '2818'
+      ? 'all'
+      : 'my'
   );
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [selectedPass, setSelectedPass] = useState<GatePass | null>(null);
@@ -111,12 +132,29 @@ export function GatePassView() {
     return `${yyyy}-${mm}-${dd}T${hour}:${minute}`;
   };
 
+  // Helper for VN today YYYY-MM-DD
+  const getTodayDateStrVN = () => {
+    try {
+      return new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'Asia/Ho_Chi_Minh',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+      }).format(new Date());
+    } catch {
+      return new Date().toISOString().slice(0, 10);
+    }
+  };
+
   // New GatePass Form State
   const [timeType, setTimeType] = useState<GatePassTimeType>('nghi_giua_gio');
   const [departureTime, setDepartureTime] = useState(() => getTodayDateTimeStr('11', '30'));
   const [returnTime, setReturnTime] = useState(() => getTodayDateTimeStr('13', '00'));
   const [reasonCategory, setReasonCategory] = useState<GatePassReasonCategory>('ca_nhan');
   const [specificReason, setSpecificReason] = useState<string>('');
+  const [maternitySubType, setMaternitySubType] = useState<MaternitySubType>('di_tre');
+  const [maternityFromDate, setMaternityFromDate] = useState(() => getTodayDateStrVN());
+  const [maternityToDate, setMaternityToDate] = useState(() => getTodayDateStrVN());
   const [companyReason, setCompanyReason] = useState('');
   const [otherReason, setOtherReason] = useState('');
   const [shift, setShift] = useState<string>('Ca HC (08:00 - 16:30)');
@@ -127,6 +165,8 @@ export function GatePassView() {
   const [newAssetName, setNewAssetName] = useState('');
   const [newAssetQty, setNewAssetQty] = useState(1);
   const [newAssetSerial, setNewAssetSerial] = useState('');
+
+  const isMaternitySelected = reasonCategory === 'ca_nhan' && specificReason === MATERNITY_REASON;
 
   // Approval selection options: Tổ trưởng duyệt & Trưởng bộ phận duyệt
   const [needTeamLeader, setNeedTeamLeader] = useState<boolean>(true);
@@ -220,29 +260,48 @@ export function GatePassView() {
       return;
     }
 
-    if (timeType === 'nghi_dau_gio' && !returnTime) {
-      showToast({
-        type: 'warning',
-        title: 'Chưa chọn thời gian',
-        message: 'Vui lòng chọn thời gian vào cổng.',
-      });
-      return;
-    }
-    if (timeType === 'nghi_cuoi_gio' && !departureTime) {
-      showToast({
-        type: 'warning',
-        title: 'Chưa chọn thời gian',
-        message: 'Vui lòng chọn thời gian ra cổng.',
-      });
-      return;
-    }
-    if (timeType === 'nghi_giua_gio' && (!departureTime || !returnTime)) {
-      showToast({
-        type: 'warning',
-        title: 'Chưa chọn thời gian',
-        message: 'Vui lòng chọn cả thời gian ra và thời gian vào.',
-      });
-      return;
+    if (isMaternitySelected) {
+      if (!maternityFromDate || !maternityToDate) {
+        showToast({
+          type: 'warning',
+          title: 'Chưa chọn ngày áp dụng',
+          message: 'Vui lòng chọn đầy đủ Từ ngày và Đến ngày.',
+        });
+        return;
+      }
+      if (maternityToDate < maternityFromDate) {
+        showToast({
+          type: 'warning',
+          title: 'Khoảng ngày không hợp lệ',
+          message: 'Đến ngày phải lớn hơn hoặc bằng Từ ngày.',
+        });
+        return;
+      }
+    } else {
+      if (timeType === 'nghi_dau_gio' && !returnTime) {
+        showToast({
+          type: 'warning',
+          title: 'Chưa chọn thời gian',
+          message: 'Vui lòng chọn thời gian vào cổng.',
+        });
+        return;
+      }
+      if (timeType === 'nghi_cuoi_gio' && !departureTime) {
+        showToast({
+          type: 'warning',
+          title: 'Chưa chọn thời gian',
+          message: 'Vui lòng chọn thời gian ra cổng.',
+        });
+        return;
+      }
+      if (timeType === 'nghi_giua_gio' && (!departureTime || !returnTime)) {
+        showToast({
+          type: 'warning',
+          title: 'Chưa chọn thời gian',
+          message: 'Vui lòng chọn cả thời gian ra và thời gian vào.',
+        });
+        return;
+      }
     }
 
     let finalPurpose = '';
@@ -277,6 +336,11 @@ export function GatePassView() {
       : null;
     const teamLeaderName = teamLeaderUser?.name || 'Tổ trưởng';
 
+    const hrHeadUser = allUsers.find((u) => u.id === '1867' || isHRHead(u));
+    const hrHeadId = hrHeadUser?.id || '1867';
+    const hrHeadName = hrHeadUser?.name || 'Trương Anh Như Quỳnh';
+    const hrHeadEmail = (hrHeadUser?.email || 'Quynh.truong@longkhai.com.vn').trim();
+
     // Auto-flush entered asset if user checked hasAssets and entered name without clicking 'Thêm'
     const finalAssets = [...assets];
     if (hasAssets && newAssetName.trim()) {
@@ -290,8 +354,13 @@ export function GatePassView() {
     }
     const shouldHaveAssets = hasAssets && finalAssets.length > 0;
 
-    // Build approval steps according to selected options
+    // Build approval steps according to selected options / maternity flow
     const steps: ApprovalStep[] = [];
+    const effectiveTimeType: GatePassTimeType = isMaternitySelected
+      ? (maternitySubType === 'di_tre' ? 'nghi_dau_gio' : 'nghi_cuoi_gio')
+      : timeType;
+    const effectiveNeedManager = isMaternitySelected ? true : needManager;
+
     if (needTeamLeader) {
       steps.push({
         stepName: 'Tổ trưởng phê duyệt',
@@ -301,7 +370,24 @@ export function GatePassView() {
         status: 'pending',
       });
     }
-    if (needManager) {
+    if (isMaternitySelected) {
+      if (targetHeadId?.toLowerCase() !== hrHeadId.toLowerCase()) {
+        steps.push({
+          stepName: 'Trưởng bộ phận phê duyệt',
+          roleRequired: 'manager',
+          approverId: targetHeadId || undefined,
+          approverName: managerName,
+          status: 'pending',
+        });
+      }
+      steps.push({
+        stepName: 'Trưởng phòng HCNS phê duyệt & Cấp mã QR',
+        roleRequired: 'hr',
+        approverId: hrHeadId,
+        approverName: hrHeadName,
+        status: 'pending',
+      });
+    } else if (effectiveNeedManager) {
       steps.push({
         stepName: 'Trưởng bộ phận phê duyệt',
         roleRequired: 'manager',
@@ -324,21 +410,26 @@ export function GatePassView() {
       department: currentUser.department,
       purpose: finalPurpose,
       passType: calculatedPassType,
-      timeType,
+      timeType: effectiveTimeType,
       reasonCategory,
       specificReason: reasonCategory === 'ca_nhan' ? specificReason : undefined,
       customReason: reasonCategory === 'cong_ty' ? companyReason.trim() : reasonCategory === 'khac' ? otherReason.trim() : undefined,
+      maternitySubType: isMaternitySelected ? maternitySubType : undefined,
+      fromDate: isMaternitySelected ? maternityFromDate : undefined,
+      toDate: isMaternitySelected ? maternityToDate : undefined,
       shift: finalShift,
       hasAssets: shouldHaveAssets,
       assets: shouldHaveAssets ? finalAssets : [],
-      estimatedDepartureTime: (timeType === 'nghi_giua_gio' || timeType === 'nghi_cuoi_gio') ? departureTime : undefined,
-      estimatedReturnTime: (timeType === 'nghi_dau_gio' || timeType === 'nghi_giua_gio') ? returnTime : undefined,
+      estimatedDepartureTime: !isMaternitySelected && (timeType === 'nghi_giua_gio' || timeType === 'nghi_cuoi_gio') ? departureTime : undefined,
+      estimatedReturnTime: !isMaternitySelected && (timeType === 'nghi_dau_gio' || timeType === 'nghi_giua_gio') ? returnTime : undefined,
       requireTeamLeader: needTeamLeader,
-      requireManager: needManager,
+      requireManager: effectiveNeedManager,
       teamLeaderApproverId: needTeamLeader ? targetLeaderId || undefined : undefined,
       teamLeaderApproverName: needTeamLeader ? teamLeaderName : undefined,
-      managerApproverId: needManager ? targetHeadId || undefined : undefined,
-      managerApproverName: needManager ? managerName : undefined,
+      managerApproverId: effectiveNeedManager ? targetHeadId || undefined : undefined,
+      managerApproverName: effectiveNeedManager ? managerName : undefined,
+      hrApproverId: isMaternitySelected ? hrHeadId : undefined,
+      hrApproverName: isMaternitySelected ? hrHeadName : undefined,
       currentStepIndex: 0,
       steps,
       status: 'pending',
@@ -352,20 +443,29 @@ export function GatePassView() {
     setShowCreateModal(false);
 
     // Determine first approver for email dispatch
-    const isTeamLeaderFirst = needTeamLeader;
-    const firstApproverRole = isTeamLeaderFirst ? 'Tổ trưởng' : 'Trưởng bộ phận';
-    const firstApproverName = isTeamLeaderFirst ? teamLeaderName : managerName;
-    const firstApproverEmail = isTeamLeaderFirst
-      ? (teamLeaderUser?.email || '').trim()
-      : (freshUser.departmentHeadEmail || currentUser.departmentHeadEmail || deptHeadUser?.email || '').trim();
-    const firstApproverId = isTeamLeaderFirst ? targetLeaderId : targetHeadId;
+    const firstStep = steps[0];
+    const firstApproverRole =
+      firstStep?.roleRequired === 'team_leader'
+        ? 'Tổ trưởng'
+        : firstStep?.roleRequired === 'hr'
+        ? 'Trưởng phòng HCNS'
+        : 'Trưởng bộ phận';
+    const firstApproverName = firstStep?.approverName || managerName;
+    const firstApproverEmail =
+      firstStep?.roleRequired === 'team_leader'
+        ? (teamLeaderUser?.email || '').trim()
+        : firstStep?.roleRequired === 'hr'
+        ? hrHeadEmail
+        : (freshUser.departmentHeadEmail || currentUser.departmentHeadEmail || deptHeadUser?.email || '').trim();
+    const firstApproverId = firstStep?.approverId;
 
-    const timeDesc =
-      timeType === 'nghi_dau_gio'
-        ? `Nghỉ đầu giờ (Vào cổng: ${formatDateTime(returnTime)})`
-        : timeType === 'nghi_cuoi_gio'
-        ? `Nghỉ cuối giờ (Ra cổng: ${formatDateTime(departureTime)})`
-        : `Nghỉ trong giờ làm việc (Ra: ${formatDateTime(departureTime)} - Vào: ${formatDateTime(returnTime)})`;
+    const timeDesc = isMaternitySelected
+      ? `${getMaternitySubTypeLabel(maternitySubType)} (Từ ngày ${formatDate(maternityFromDate)} đến ngày ${formatDate(maternityToDate)})`
+      : timeType === 'nghi_dau_gio'
+      ? `Nghỉ đầu giờ (Vào cổng: ${formatDateTime(returnTime)})`
+      : timeType === 'nghi_cuoi_gio'
+      ? `Nghỉ cuối giờ (Ra cổng: ${formatDateTime(departureTime)})`
+      : `Nghỉ trong giờ làm việc (Ra: ${formatDateTime(departureTime)} - Vào: ${formatDateTime(returnTime)})`;
 
     if (firstApproverEmail) {
       dispatchApprovalEmail({
@@ -381,18 +481,20 @@ export function GatePassView() {
           items: [
             {
               label: 'Hình thức',
-              value:
-                timeType === 'nghi_dau_gio'
-                  ? 'Nghỉ đầu giờ'
-                  : timeType === 'nghi_cuoi_gio'
-                  ? 'Nghỉ cuối giờ'
-                  : 'Nghỉ trong giờ làm việc',
+              value: isMaternitySelected
+                ? `${MATERNITY_REASON} - ${getMaternitySubTypeLabel(maternitySubType)}`
+                : timeType === 'nghi_dau_gio'
+                ? 'Nghỉ đầu giờ'
+                : timeType === 'nghi_cuoi_gio'
+                ? 'Nghỉ cuối giờ'
+                : 'Nghỉ trong giờ làm việc',
             },
-            { label: 'Thời gian dự kiến', value: timeDesc },
+            { label: 'Ca làm việc', value: finalShift },
+            { label: isMaternitySelected ? 'Thời gian áp dụng' : 'Thời gian dự kiến', value: timeDesc },
             { label: 'Lý do ra cổng', value: finalPurpose },
             {
               label: 'Tài sản mang theo',
-              value: hasAssets && assets.length > 0 ? `${assets.length} món tài sản` : 'Không mang theo',
+              value: shouldHaveAssets ? `${finalAssets.length} món tài sản` : 'Không mang theo',
             },
             {
               label: 'Cấp duyệt hiện tại',
@@ -439,6 +541,9 @@ export function GatePassView() {
     setReturnTime(getTodayDateTimeStr('13', '00'));
     setReasonCategory('ca_nhan');
     setSpecificReason('');
+    setMaternitySubType('di_tre');
+    setMaternityFromDate(getTodayDateStrVN());
+    setMaternityToDate(getTodayDateStrVN());
     setCompanyReason('');
     setOtherReason('');
     setAssets([]);
@@ -469,6 +574,11 @@ export function GatePassView() {
       if (curStep.roleRequired === 'manager') {
         if (curStep.approverId && curStep.approverId.toLowerCase() === currentUser.id.toLowerCase()) return true;
         return currentUser.role === 'manager' && isSameDepartment(currentUser.department, pass.department);
+      }
+
+      if (curStep.roleRequired === 'hr') {
+        if (curStep.approverId && curStep.approverId.toLowerCase() === currentUser.id.toLowerCase()) return true;
+        return isHRHead(currentUser) || currentUser.role === 'hr';
       }
 
       return false;
@@ -512,6 +622,10 @@ export function GatePassView() {
           updated.teamLeaderApproverId = currentUser.id;
           updated.teamLeaderApproverName = currentUser.name;
           updated.teamLeaderApprovedAt = now;
+        } else if (currentStep.roleRequired === 'hr') {
+          updated.hrApproverId = currentUser.id;
+          updated.hrApproverName = currentUser.name;
+          updated.hrApprovedAt = now;
         } else {
           updated.managerApproverId = currentUser.id;
           updated.managerApproverName = currentUser.name;
@@ -519,6 +633,7 @@ export function GatePassView() {
         }
       }
 
+      const isMaternity = isMaternityGatePass(updated);
       const nextStep = updated.steps[stepIndex + 1];
       if (nextStep && nextStep.roleRequired === 'manager') {
         // Advance to manager step
@@ -547,13 +662,17 @@ export function GatePassView() {
                 { label: 'Tổ trưởng đã duyệt', value: `${currentUser.name} (${currentUser.id})` },
                 {
                   label: 'Hình thức',
-                  value:
-                    pass.timeType === 'nghi_dau_gio'
-                      ? 'Nghỉ đầu giờ'
-                      : pass.timeType === 'nghi_cuoi_gio'
-                      ? 'Nghỉ cuối giờ'
-                      : 'Nghỉ trong giờ làm việc',
+                  value: isMaternity
+                    ? `${MATERNITY_REASON} - ${getMaternitySubTypeLabel(updated.maternitySubType)}`
+                    : pass.timeType === 'nghi_dau_gio'
+                    ? 'Nghỉ đầu giờ'
+                    : pass.timeType === 'nghi_cuoi_gio'
+                    ? 'Nghỉ cuối giờ'
+                    : 'Nghỉ trong giờ làm việc',
                 },
+                ...(isMaternity && updated.fromDate && updated.toDate
+                  ? [{ label: 'Thời gian áp dụng', value: `Từ ngày ${formatDate(updated.fromDate)} đến ngày ${formatDate(updated.toDate)}` }]
+                  : []),
                 { label: 'Lý do ra cổng', value: pass.purpose },
               ],
             },
@@ -571,6 +690,62 @@ export function GatePassView() {
             : `Phiếu ${updated.id} đã được chuyển tiếp đến Trưởng bộ phận phê duyệt trên hệ thống.`,
         });
         return;
+      } else if (nextStep && nextStep.roleRequired === 'hr') {
+        // Advance to Trưởng phòng HCNS step
+        updated.currentStepIndex = stepIndex + 1;
+        updated.status = 'pending';
+
+        const allUsers = storage.getUsers();
+        const hrHeadUser = allUsers.find((u) => u.id === '1867' || isHRHead(u));
+        const hrName = nextStep.approverName || hrHeadUser?.name || 'Trương Anh Như Quỳnh';
+        const hrEmail = (hrHeadUser?.email || 'Quynh.truong@longkhai.com.vn').trim();
+
+        if (hrEmail) {
+          dispatchApprovalEmail({
+            toEmail: hrEmail,
+            managerName: `(Anh/Chị): ${hrName} (Trưởng phòng HCNS)`,
+            type: 'gate_pass',
+            docId: pass.id,
+            employeeId: pass.employeeId,
+            employeeName: pass.employeeName,
+            department: pass.department,
+            details: {
+              title: 'Yêu cầu Trưởng phòng HCNS duyệt Phiếu Ra - Vào Cổng (Thai sản/Con nhỏ)',
+              items: [
+                ...(updated.teamLeaderApproverName
+                  ? [{ label: 'Tổ trưởng đã duyệt', value: updated.teamLeaderApproverName }]
+                  : []),
+                {
+                  label: 'Trưởng bộ phận đã duyệt',
+                  value: `${updated.managerApproverName || currentUser.name} (${currentUser.id})`,
+                },
+                { label: 'Ca làm việc', value: updated.shift || '-' },
+                {
+                  label: 'Hình thức',
+                  value: `${MATERNITY_REASON} - ${getMaternitySubTypeLabel(updated.maternitySubType)}`,
+                },
+                {
+                  label: 'Thời gian áp dụng',
+                  value:
+                    updated.fromDate && updated.toDate
+                      ? `Từ ngày ${formatDate(updated.fromDate)} đến ngày ${formatDate(updated.toDate)}`
+                      : '-',
+                },
+                { label: 'Lý do ra cổng', value: pass.purpose },
+              ],
+            },
+          }).catch(console.error);
+        }
+
+        storage.saveGatePass(updated, { id: currentUser.id, name: currentUser.name });
+        setPasses(storage.getGatePasses());
+        setSelectedPass(updated);
+        showToast({
+          type: 'success',
+          title: 'Đã chuyển Trưởng phòng HCNS duyệt',
+          message: `Phiếu ${updated.id} đã được chuyển tiếp và gửi email đến Trưởng phòng HCNS (${hrName} - ${hrEmail}) phê duyệt & cấp mã QR.`,
+        });
+        return;
       } else {
         // Management approval finished: pass is approved and ready for Security
         if (nextStep && nextStep.roleRequired === 'security') {
@@ -580,11 +755,32 @@ export function GatePassView() {
         storage.saveGatePass(updated, { id: currentUser.id, name: currentUser.name });
         setPasses(storage.getGatePasses());
         setSelectedPass(updated);
-        showToast({
-          type: 'success',
-          title: 'Đã phê duyệt thành công',
-          message: `Phiếu ra vào cổng ${updated.id} đã được phê duyệt. Sẵn sàng cho bảo vệ quét mã xác nhận ra cổng.`,
-        });
+
+        if (isMaternity) {
+          dispatchMaternityCBNotificationEmail(updated)
+            .then((cbRes) => {
+              const stamped: GatePass = {
+                ...updated,
+                cbNotifiedAt: new Date().toISOString(),
+                cbNotifiedEmail: cbRes.toEmail,
+              };
+              storage.saveGatePass(stamped, { id: currentUser.id, name: currentUser.name });
+              setPasses(storage.getGatePasses());
+              setSelectedPass(stamped);
+            })
+            .catch(console.error);
+          showToast({
+            type: 'success',
+            title: 'Trưởng phòng HCNS đã phê duyệt thành công',
+            message: `Phiếu ${updated.id} đã được duyệt, cấp mã QR đầy đủ thông tin cho nhân viên và gửi thông tin đến nhân viên C&B (2818) để tính công.`,
+          });
+        } else {
+          showToast({
+            type: 'success',
+            title: 'Đã phê duyệt thành công',
+            message: `Phiếu ra vào cổng ${updated.id} đã được phê duyệt. Sẵn sàng cho bảo vệ quét mã xác nhận ra cổng.`,
+          });
+        }
         return;
       }
     } else {
@@ -711,6 +907,14 @@ export function GatePassView() {
 
   // Show QR modal
   const handleShowQr = async (pass: GatePass) => {
+    if (isMaternityGatePass(pass) && (pass.status === 'pending' || pass.status === 'rejected')) {
+      showToast({
+        type: 'warning',
+        title: 'Chưa được cấp mã QR',
+        message: 'Mã QR chỉ được cấp sau khi Trưởng phòng HCNS phê duyệt.',
+      });
+      return;
+    }
     const origin = typeof window !== 'undefined' ? window.location.origin : '';
     const qrTargetUrl = getQrConfirmUrl('gate_pass', pass.id, origin);
     const url = await generateQrDataUrl(qrTargetUrl);
@@ -736,15 +940,40 @@ export function GatePassView() {
   // Security Confirm Entry for Nghỉ đầu giờ (Vào cổng đầu ca)
   const handleConfirmEntry = (pass: GatePass) => {
     if (!currentUser) return;
+    const isMaternity = isMaternityGatePass(pass);
+    if (isMaternity) {
+      const validity = checkMaternityGatePassValidity(pass);
+      if (!validity.isValid) {
+        showToast({
+          type: 'error',
+          title: 'Không thể xác nhận',
+          message: validity.message || 'Phiếu không trong thời gian hiệu lực.',
+        });
+        return;
+      }
+    }
     const now = new Date().toISOString();
     const updated: GatePass = {
       ...pass,
-      status: 'completed',
+      status: isMaternity ? 'approved' : 'completed',
       actualReturnTime: now,
       securityReturnGuardId: currentUser.id,
       updatedAt: now,
+      maternityScanLogs: isMaternity
+        ? [
+            ...(pass.maternityScanLogs || []),
+            {
+              id: `GPLOG-${Date.now()}`,
+              action: 'return',
+              guardId: currentUser.id,
+              guardName: currentUser.name,
+              timestamp: now,
+              note: 'Xác nhận đi trễ vào cổng (Thai sản/Con nhỏ)',
+            },
+          ]
+        : pass.maternityScanLogs,
     };
-    if (Array.isArray(updated.steps)) {
+    if (Array.isArray(updated.steps) && !isMaternity) {
       const secStep = updated.steps.find((s) => s.roleRequired === 'security');
       if (secStep) {
         secStep.status = 'approved';
@@ -757,7 +986,9 @@ export function GatePassView() {
     setPasses(storage.getGatePasses());
     setScannedPass(updated);
     setSelectedPass(updated);
-    const msg = `✓ Đã ghi nhận giờ VÀO CỔNG cho nhân viên ${pass.employeeName} lúc ${formatDateTime(now)}. Phiếu hoàn tất!`;
+    const msg = isMaternity
+      ? `✓ Đã ghi nhận giờ VÀO CỔNG (Đi trễ - Thai sản/Con nhỏ) cho nhân viên ${pass.employeeName} lúc ${formatDateTime(now)}.`
+      : `✓ Đã ghi nhận giờ VÀO CỔNG cho nhân viên ${pass.employeeName} lúc ${formatDateTime(now)}. Phiếu hoàn tất!`;
     setScanMessage(msg);
     showToast({
       type: 'success',
@@ -769,16 +1000,45 @@ export function GatePassView() {
   // Security Confirm Departure (Ra cổng)
   const handleConfirmDeparture = (pass: GatePass) => {
     if (!currentUser) return;
+    const isMaternity = isMaternityGatePass(pass);
+    if (isMaternity) {
+      const validity = checkMaternityGatePassValidity(pass);
+      if (!validity.isValid) {
+        showToast({
+          type: 'error',
+          title: 'Không thể xác nhận',
+          message: validity.message || 'Phiếu không trong thời gian hiệu lực.',
+        });
+        return;
+      }
+    }
     const now = new Date().toISOString();
-    const newStatus: GatePassStatus = pass.timeType === 'nghi_cuoi_gio' ? 'completed' : 'departed';
+    const newStatus: GatePassStatus = isMaternity
+      ? 'approved'
+      : pass.timeType === 'nghi_cuoi_gio'
+      ? 'completed'
+      : 'departed';
     const updated: GatePass = {
       ...pass,
       status: newStatus,
       actualDepartureTime: now,
       securityDepartureGuardId: currentUser.id,
       updatedAt: now,
+      maternityScanLogs: isMaternity
+        ? [
+            ...(pass.maternityScanLogs || []),
+            {
+              id: `GPLOG-${Date.now()}`,
+              action: 'depart',
+              guardId: currentUser.id,
+              guardName: currentUser.name,
+              timestamp: now,
+              note: 'Xác nhận về sớm ra cổng (Thai sản/Con nhỏ)',
+            },
+          ]
+        : pass.maternityScanLogs,
     };
-    if (Array.isArray(updated.steps)) {
+    if (Array.isArray(updated.steps) && !isMaternity) {
       const secStep = updated.steps.find((s) => s.roleRequired === 'security');
       if (secStep) {
         secStep.approverId = currentUser.id;
@@ -793,10 +1053,11 @@ export function GatePassView() {
     setPasses(storage.getGatePasses());
     setScannedPass(updated);
     setSelectedPass(updated);
-    const msg =
-      pass.timeType === 'nghi_cuoi_gio'
-        ? `✓ Đã ghi nhận giờ RA CỔNG (Nghỉ cuối giờ) cho nhân viên ${pass.employeeName} lúc ${formatDateTime(now)}. Phiếu hoàn tất!`
-        : `✓ Đã ghi nhận giờ RA CỔNG cho nhân viên ${pass.employeeName} lúc ${formatDateTime(now)}`;
+    const msg = isMaternity
+      ? `✓ Đã ghi nhận giờ RA CỔNG (Về sớm - Thai sản/Con nhỏ) cho nhân viên ${pass.employeeName} lúc ${formatDateTime(now)}.`
+      : pass.timeType === 'nghi_cuoi_gio'
+      ? `✓ Đã ghi nhận giờ RA CỔNG (Nghỉ cuối giờ) cho nhân viên ${pass.employeeName} lúc ${formatDateTime(now)}. Phiếu hoàn tất!`
+      : `✓ Đã ghi nhận giờ RA CỔNG cho nhân viên ${pass.employeeName} lúc ${formatDateTime(now)}`;
     setScanMessage(msg);
     showToast({
       type: 'success',
@@ -1026,9 +1287,14 @@ export function GatePassView() {
                 filtered.map((item, idx) => {
                   const getStatusBadge = () => {
                     if (item.status === 'pending') {
-                      const isTeamLeader = item.steps && item.steps[item.currentStepIndex ?? 0]?.roleRequired === 'team_leader';
+                      const curRole = item.steps && item.steps[item.currentStepIndex ?? 0]?.roleRequired;
                       return {
-                        text: isTeamLeader ? 'Chờ Tổ trưởng' : 'Chờ Trưởng BP',
+                        text:
+                          curRole === 'team_leader'
+                            ? 'Chờ Tổ trưởng'
+                            : curRole === 'hr'
+                            ? 'Chờ TP HCNS duyệt'
+                            : 'Chờ Trưởng BP',
                         badge: 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300',
                       };
                     }
@@ -1091,8 +1357,10 @@ export function GatePassView() {
                       </div>
 
                       <div className="flex items-center justify-between pt-1 border-t border-slate-100 dark:border-slate-800/60 text-[11px]">
-                        <span className="text-slate-400 truncate max-w-[140px] sm:max-w-none">
-                          Dự kiến: {formatDateTime(item.estimatedDepartureTime)}
+                        <span className="text-slate-400 truncate max-w-[160px] sm:max-w-none">
+                          {isMaternityGatePass(item)
+                            ? `${getMaternitySubTypeLabel(item.maternitySubType)}: ${formatDate(item.fromDate)} → ${formatDate(item.toDate)}`
+                            : `Dự kiến: ${formatDateTime(item.estimatedDepartureTime || item.estimatedReturnTime)}`}
                         </span>
                         <div className="flex items-center gap-2 shrink-0">
                           {isSecurity && item.status === 'completed' && (
@@ -1111,7 +1379,7 @@ export function GatePassView() {
                             <button
                               onClick={(e) => {
                                 e.stopPropagation();
-                                if (item.timeType === 'nghi_dau_gio') {
+                                if (item.timeType === 'nghi_dau_gio' || item.maternitySubType === 'di_tre') {
                                   handleConfirmEntry(item);
                                 } else {
                                   handleConfirmDeparture(item);
@@ -1119,7 +1387,7 @@ export function GatePassView() {
                               }}
                               className="px-2.5 py-1 bg-blue-600 text-white font-bold text-[11px] rounded-lg shadow-xs cursor-pointer active:scale-95"
                             >
-                              Cho ra cổng
+                              {item.timeType === 'nghi_dau_gio' || item.maternitySubType === 'di_tre' ? 'Cho vào cổng' : 'Cho ra cổng'}
                             </button>
                           )}
                           {isSecurity && item.status === 'departed' && (
@@ -1133,16 +1401,22 @@ export function GatePassView() {
                               Vào cổng lại
                             </button>
                           )}
-                          <button
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              handleShowQr(item);
-                            }}
-                            className="px-2.5 py-1 bg-emerald-600 text-white font-bold text-[11px] rounded-lg flex items-center gap-1 shadow-xs cursor-pointer"
-                          >
-                            <QrCode className="w-3.5 h-3.5" />
-                            <span>Mã QR</span>
-                          </button>
+                          {isMaternityGatePass(item) && (item.status === 'pending' || item.status === 'rejected') ? (
+                            <span className="px-2 py-1 bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 font-semibold text-[10px] rounded-lg border border-amber-200 dark:border-amber-800/60">
+                              Chờ HCNS duyệt
+                            </span>
+                          ) : (
+                            <button
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleShowQr(item);
+                              }}
+                              className="px-2.5 py-1 bg-emerald-600 text-white font-bold text-[11px] rounded-lg flex items-center gap-1 shadow-xs cursor-pointer"
+                            >
+                              <QrCode className="w-3.5 h-3.5" />
+                              <span>Mã QR</span>
+                            </button>
+                          )}
                           <span className="text-emerald-600 dark:text-emerald-400 font-semibold flex items-center gap-0.5">
                             <ChevronRight className="w-3.5 h-3.5" />
                           </span>
@@ -1207,7 +1481,17 @@ export function GatePassView() {
                                 ? 'Lý do khác'
                                 : 'Cá nhân'}
                             </span>
-                            {item.timeType && (
+                            {isMaternityGatePass(item) ? (
+                              <span
+                                className={`text-[10px] px-1.5 py-0.5 rounded-md font-bold border ${
+                                  item.maternitySubType === 'di_tre'
+                                    ? 'bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border-blue-200 dark:border-blue-800/60'
+                                    : 'bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800/60'
+                                }`}
+                              >
+                                {getMaternitySubTypeLabel(item.maternitySubType)}
+                              </span>
+                            ) : item.timeType && (
                               <span className="text-[10px] px-1.5 py-0.5 rounded-md font-semibold bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-300 border border-blue-200 dark:border-blue-900/60">
                                 {item.timeType === 'nghi_dau_gio'
                                   ? 'Đầu giờ'
@@ -1239,7 +1523,16 @@ export function GatePassView() {
                           )}
                         </td>
                         <td className="py-3 px-4">
-                          {item.timeType === 'nghi_dau_gio' ? (
+                          {isMaternityGatePass(item) ? (
+                            <div className="space-y-0.5">
+                              <div className="text-[11px] font-bold text-pink-600 dark:text-pink-400">
+                                {getMaternitySubTypeLabel(item.maternitySubType)}
+                              </div>
+                              <div className="text-[11px] font-medium text-slate-700 dark:text-slate-300 whitespace-nowrap">
+                                Từ {formatDate(item.fromDate)} → {formatDate(item.toDate)}
+                              </div>
+                            </div>
+                          ) : item.timeType === 'nghi_dau_gio' ? (
                             <div className="text-[11px] font-medium text-blue-600 dark:text-blue-400">
                               Vào: {formatDateTime(item.estimatedReturnTime)}
                             </div>
@@ -1282,9 +1575,11 @@ export function GatePassView() {
                         </td>
                         <td className="py-3 px-4">
                           {item.status === 'pending' && (
-                            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300">
+                            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300 whitespace-nowrap">
                               {item.steps && item.steps[item.currentStepIndex ?? 0]?.roleRequired === 'team_leader'
                                 ? 'Chờ Tổ trưởng duyệt'
+                                : item.steps && item.steps[item.currentStepIndex ?? 0]?.roleRequired === 'hr'
+                                ? 'Chờ TP HCNS duyệt'
                                 : 'Chờ Trưởng BP duyệt'}
                             </span>
                           )}
@@ -1303,18 +1598,29 @@ export function GatePassView() {
                               Hoàn tất
                             </span>
                           )}
+                          {item.status === 'rejected' && (
+                            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300">
+                              Bị từ chối
+                            </span>
+                          )}
                         </td>
                         <td className="py-3 px-4 text-right">
-                          <button
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              handleShowQr(item);
-                            }}
-                            className="p-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-100 border border-emerald-200 dark:border-emerald-800/60 cursor-pointer"
-                            title="Xem mã QR"
-                          >
-                            <QrCode className="w-4 h-4" />
-                          </button>
+                          {isMaternityGatePass(item) && (item.status === 'pending' || item.status === 'rejected') ? (
+                            <span className="text-[10px] font-semibold text-amber-600 dark:text-amber-400 whitespace-nowrap">
+                              Chờ HCNS duyệt
+                            </span>
+                          ) : (
+                            <button
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleShowQr(item);
+                              }}
+                              className="p-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-100 border border-emerald-200 dark:border-emerald-800/60 cursor-pointer"
+                              title="Xem mã QR"
+                            >
+                              <QrCode className="w-4 h-4" />
+                            </button>
+                          )}
                         </td>
                       </tr>
                     ))
@@ -1387,12 +1693,17 @@ export function GatePassView() {
               <div className="space-y-1 text-xs text-slate-700 dark:text-slate-300">
                 <div>Lý do ra - vào: <b>{scannedPass.purpose}</b></div>
                 <div>Hình thức: <b>{
-                  scannedPass.timeType === 'nghi_dau_gio'
+                  isMaternityGatePass(scannedPass)
+                    ? `${MATERNITY_REASON} (${getMaternitySubTypeLabel(scannedPass.maternitySubType)})`
+                    : scannedPass.timeType === 'nghi_dau_gio'
                     ? 'Nghỉ đầu giờ'
                     : scannedPass.timeType === 'nghi_cuoi_gio'
                     ? 'Nghỉ cuối giờ'
                     : 'Nghỉ trong giờ làm việc'
                 }</b></div>
+                {isMaternityGatePass(scannedPass) && scannedPass.fromDate && scannedPass.toDate && (
+                  <div>Thời gian áp dụng: <b>Từ {formatDate(scannedPass.fromDate)} đến {formatDate(scannedPass.toDate)}</b></div>
+                )}
                 {scannedPass.estimatedDepartureTime && (
                   <div>Giờ dự kiến ra: <b>{formatDateTime(scannedPass.estimatedDepartureTime)}</b></div>
                 )}
@@ -1401,7 +1712,7 @@ export function GatePassView() {
                 )}
                 <div>Giờ ra thực tế: <b>{formatDateTime(scannedPass.actualDepartureTime)}</b></div>
                 <div>Giờ vào thực tế: <b>{formatDateTime(scannedPass.actualReturnTime)}</b></div>
-                <div>Quản lý duyệt: <b>{scannedPass.managerApproverName || 'Chưa duyệt'}</b></div>
+                <div>Quản lý duyệt: <b>{scannedPass.hrApproverName || scannedPass.managerApproverName || 'Chưa duyệt'}</b></div>
               </div>
 
               {/* Assets list */}
@@ -1423,24 +1734,30 @@ export function GatePassView() {
 
               {/* Action Buttons for Security Guard */}
               <div className="pt-2 flex gap-3">
-                {scannedPass.status === 'approved' && scannedPass.timeType === 'nghi_dau_gio' && (
+                {scannedPass.status === 'approved' && (scannedPass.timeType === 'nghi_dau_gio' || scannedPass.maternitySubType === 'di_tre') && (
                   <button
                     onClick={() => handleConfirmEntry(scannedPass)}
                     className="flex-1 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-md flex items-center justify-center gap-2"
                   >
                     <LogIn className="w-4 h-4" />
-                    <span>Xác nhận CHO VÀO CỔNG (Nghỉ đầu giờ)</span>
+                    <span>
+                      {isMaternityGatePass(scannedPass)
+                        ? 'Xác nhận CHO VÀO CỔNG (Đi trễ - Thai sản/Con nhỏ)'
+                        : 'Xác nhận CHO VÀO CỔNG (Nghỉ đầu giờ)'}
+                    </span>
                   </button>
                 )}
 
-                {scannedPass.status === 'approved' && scannedPass.timeType !== 'nghi_dau_gio' && (
+                {scannedPass.status === 'approved' && scannedPass.timeType !== 'nghi_dau_gio' && scannedPass.maternitySubType !== 'di_tre' && (
                   <button
                     onClick={() => handleConfirmDeparture(scannedPass)}
                     className="flex-1 py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs rounded-xl shadow-md flex items-center justify-center gap-2"
                   >
                     <LogOut className="w-4 h-4" />
                     <span>
-                      {scannedPass.timeType === 'nghi_cuoi_gio'
+                      {isMaternityGatePass(scannedPass)
+                        ? 'Xác nhận CHO RA CỔNG (Về sớm - Thai sản/Con nhỏ)'
+                        : scannedPass.timeType === 'nghi_cuoi_gio'
                         ? 'Xác nhận CHO RA CỔNG (Nghỉ cuối giờ)'
                         : 'Xác nhận CHO RA CỔNG'}
                     </span>
@@ -1650,100 +1967,165 @@ export function GatePassView() {
                 <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">
                   Thời gian ra – vào dự kiến:
                 </label>
-                <div className="grid grid-cols-3 gap-2 mb-2">
-                  <button
-                    type="button"
-                    onClick={() => handleSelectTimeType('nghi_dau_gio')}
-                    className={`py-2 px-1 text-center rounded-xl border font-semibold transition-all ${
-                      timeType === 'nghi_dau_gio'
-                        ? 'bg-blue-600 text-white border-blue-600 shadow-xs'
-                        : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300'
-                    }`}
-                  >
-                    Nghỉ đầu giờ
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleSelectTimeType('nghi_giua_gio')}
-                    className={`py-2 px-1 text-center rounded-xl border font-semibold transition-all ${
-                      timeType === 'nghi_giua_gio'
-                        ? 'bg-blue-600 text-white border-blue-600 shadow-xs'
-                        : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300'
-                    }`}
-                  >
-                    Nghỉ trong giờ làm việc
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleSelectTimeType('nghi_cuoi_gio')}
-                    className={`py-2 px-1 text-center rounded-xl border font-semibold transition-all ${
-                      timeType === 'nghi_cuoi_gio'
-                        ? 'bg-blue-600 text-white border-blue-600 shadow-xs'
-                        : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300'
-                    }`}
-                  >
-                    Nghỉ cuối giờ
-                  </button>
-                </div>
-
-                {/* Conditional inputs */}
-                {timeType === 'nghi_dau_gio' && (
-                  <div>
-                    <label className="block font-medium text-slate-600 dark:text-slate-400 mb-1">
-                      Thời gian vào cổng: *
-                    </label>
-                    <input
-                      type="datetime-local"
-                      required
-                      value={returnTime}
-                      onChange={(e) => setReturnTime(e.target.value)}
-                      className="w-full p-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl"
-                    />
-                  </div>
-                )}
-
-                {timeType === 'nghi_giua_gio' && (
-                  <div className="grid grid-cols-2 gap-3">
-                    <div>
-                      <label className="block font-medium text-slate-600 dark:text-slate-400 mb-1">
-                        Thời gian ra: *
-                      </label>
-                      <input
-                        type="datetime-local"
-                        required
-                        value={departureTime}
-                        onChange={(e) => setDepartureTime(e.target.value)}
-                        className="w-full p-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl"
-                      />
+                {isMaternitySelected ? (
+                  <div className="space-y-2.5 p-3 rounded-xl bg-pink-50/60 dark:bg-pink-950/20 border border-pink-200 dark:border-pink-900/50">
+                    <div className="grid grid-cols-2 gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setMaternitySubType('di_tre')}
+                        className={`py-2 px-2 text-center rounded-xl border font-bold transition-all cursor-pointer ${
+                          maternitySubType === 'di_tre'
+                            ? 'bg-blue-600 text-white border-blue-600 shadow-xs'
+                            : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50'
+                        }`}
+                      >
+                        Đi trễ
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setMaternitySubType('ve_som')}
+                        className={`py-2 px-2 text-center rounded-xl border font-bold transition-all cursor-pointer ${
+                          maternitySubType === 've_som'
+                            ? 'bg-blue-600 text-white border-blue-600 shadow-xs'
+                            : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50'
+                        }`}
+                      >
+                        Về sớm
+                      </button>
                     </div>
-                    <div>
-                      <label className="block font-medium text-slate-600 dark:text-slate-400 mb-1">
-                        Thời gian vào: *
-                      </label>
-                      <input
-                        type="datetime-local"
-                        required
-                        value={returnTime}
-                        onChange={(e) => setReturnTime(e.target.value)}
-                        className="w-full p-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl"
-                      />
+
+                    <div className="grid grid-cols-2 gap-3">
+                      <div>
+                        <label className="block font-medium text-slate-600 dark:text-slate-400 mb-1">
+                          Từ ngày: *
+                        </label>
+                        <input
+                          type="date"
+                          required
+                          value={maternityFromDate}
+                          onChange={(e) => {
+                            const val = e.target.value;
+                            setMaternityFromDate(val);
+                            if (maternityToDate && val > maternityToDate) {
+                              setMaternityToDate(val);
+                            }
+                          }}
+                          className="w-full p-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl"
+                        />
+                      </div>
+                      <div>
+                        <label className="block font-medium text-slate-600 dark:text-slate-400 mb-1">
+                          Đến ngày: *
+                        </label>
+                        <input
+                          type="date"
+                          required
+                          min={maternityFromDate}
+                          value={maternityToDate}
+                          onChange={(e) => setMaternityToDate(e.target.value)}
+                          className="w-full p-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl"
+                        />
+                      </div>
                     </div>
                   </div>
-                )}
+                ) : (
+                  <>
+                    <div className="grid grid-cols-3 gap-2 mb-2">
+                      <button
+                        type="button"
+                        onClick={() => handleSelectTimeType('nghi_dau_gio')}
+                        className={`py-2 px-1 text-center rounded-xl border font-semibold transition-all ${
+                          timeType === 'nghi_dau_gio'
+                            ? 'bg-blue-600 text-white border-blue-600 shadow-xs'
+                            : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300'
+                        }`}
+                      >
+                        Nghỉ đầu giờ
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleSelectTimeType('nghi_giua_gio')}
+                        className={`py-2 px-1 text-center rounded-xl border font-semibold transition-all ${
+                          timeType === 'nghi_giua_gio'
+                            ? 'bg-blue-600 text-white border-blue-600 shadow-xs'
+                            : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300'
+                        }`}
+                      >
+                        Nghỉ trong giờ làm việc
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleSelectTimeType('nghi_cuoi_gio')}
+                        className={`py-2 px-1 text-center rounded-xl border font-semibold transition-all ${
+                          timeType === 'nghi_cuoi_gio'
+                            ? 'bg-blue-600 text-white border-blue-600 shadow-xs'
+                            : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300'
+                        }`}
+                      >
+                        Nghỉ cuối giờ
+                      </button>
+                    </div>
 
-                {timeType === 'nghi_cuoi_gio' && (
-                  <div>
-                    <label className="block font-medium text-slate-600 dark:text-slate-400 mb-1">
-                      Thời gian ra cổng: *
-                    </label>
-                    <input
-                      type="datetime-local"
-                      required
-                      value={departureTime}
-                      onChange={(e) => setDepartureTime(e.target.value)}
-                      className="w-full p-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl"
-                    />
-                  </div>
+                    {/* Conditional inputs */}
+                    {timeType === 'nghi_dau_gio' && (
+                      <div>
+                        <label className="block font-medium text-slate-600 dark:text-slate-400 mb-1">
+                          Thời gian vào cổng: *
+                        </label>
+                        <input
+                          type="datetime-local"
+                          required
+                          value={returnTime}
+                          onChange={(e) => setReturnTime(e.target.value)}
+                          className="w-full p-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl"
+                        />
+                      </div>
+                    )}
+
+                    {timeType === 'nghi_giua_gio' && (
+                      <div className="grid grid-cols-2 gap-3">
+                        <div>
+                          <label className="block font-medium text-slate-600 dark:text-slate-400 mb-1">
+                            Thời gian ra: *
+                          </label>
+                          <input
+                            type="datetime-local"
+                            required
+                            value={departureTime}
+                            onChange={(e) => setDepartureTime(e.target.value)}
+                            className="w-full p-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl"
+                          />
+                        </div>
+                        <div>
+                          <label className="block font-medium text-slate-600 dark:text-slate-400 mb-1">
+                            Thời gian vào: *
+                          </label>
+                          <input
+                            type="datetime-local"
+                            required
+                            value={returnTime}
+                            onChange={(e) => setReturnTime(e.target.value)}
+                            className="w-full p-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl"
+                          />
+                        </div>
+                      </div>
+                    )}
+
+                    {timeType === 'nghi_cuoi_gio' && (
+                      <div>
+                        <label className="block font-medium text-slate-600 dark:text-slate-400 mb-1">
+                          Thời gian ra cổng: *
+                        </label>
+                        <input
+                          type="datetime-local"
+                          required
+                          value={departureTime}
+                          onChange={(e) => setDepartureTime(e.target.value)}
+                          className="w-full p-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl"
+                        />
+                      </div>
+                    )}
+                  </>
                 )}
               </div>
 
@@ -1839,26 +2221,40 @@ export function GatePassView() {
 
                   <label
                     className={`flex items-center gap-2 p-2.5 rounded-lg border text-xs cursor-pointer select-none transition-colors ${
-                      needManager
+                      needManager || isMaternitySelected
                         ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-300 dark:border-emerald-700 text-emerald-900 dark:text-emerald-200 font-semibold'
                         : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400'
-                    }`}
+                    } ${isMaternitySelected ? 'opacity-85 cursor-not-allowed' : ''}`}
                   >
                     <input
                       type="checkbox"
-                      checked={needManager}
+                      checked={isMaternitySelected ? true : needManager}
+                      disabled={isMaternitySelected}
                       onChange={(e) => {
+                        if (isMaternitySelected) return;
                         if (!e.target.checked && !needTeamLeader) return;
                         setNeedManager(e.target.checked);
                       }}
                       className="w-4 h-4 text-emerald-600 rounded focus:ring-emerald-500"
                     />
-                    <span>Trưởng bộ phận duyệt</span>
+                    <span>Trưởng bộ phận duyệt {isMaternitySelected && '(Bắt buộc)'}</span>
                   </label>
                 </div>
+                {isMaternitySelected && (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+                    <div className="flex items-center gap-2 p-2 rounded-lg border border-blue-300 dark:border-blue-800 bg-blue-50 dark:bg-blue-950/40 text-blue-900 dark:text-blue-200 text-xs font-semibold">
+                      <CheckCircle2 className="w-4 h-4 text-blue-600 shrink-0" />
+                      <span>Trưởng phòng HCNS duyệt &amp; Cấp mã QR</span>
+                    </div>
+                    <div className="flex items-center gap-2 p-2 rounded-lg border border-purple-300 dark:border-purple-800 bg-purple-50 dark:bg-purple-950/40 text-purple-900 dark:text-purple-200 text-xs font-semibold">
+                      <CheckCircle2 className="w-4 h-4 text-purple-600 shrink-0" />
+                      <span>Gửi thông báo C&amp;B (2818) tính công</span>
+                    </div>
+                  </div>
+                )}
                 {!hasTeamLeader && (
                   <p className="text-[11px] text-amber-600 dark:text-amber-400 italic">
-                    * Nhân viên chưa được thiết lập mã Tổ trưởng trong hệ thống, mặc định duyệt qua Trưởng bộ phận.
+                    * Nhân viên chưa được thiết lập mã Tổ trưởng trong hệ thống, mặc định duyệt qua {isMaternitySelected ? 'Trưởng bộ phận → Trưởng phòng HCNS' : 'Trưởng bộ phận'}.
                   </p>
                 )}
               </div>
@@ -1867,15 +2263,25 @@ export function GatePassView() {
               <div className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900/40 text-[11px] text-emerald-900 dark:text-emerald-300">
                 <span className="font-bold">Quy trình duyệt: </span>
                 <span>
-                  {[
-                    'Nhân viên',
-                    needTeamLeader ? 'Tổ trưởng' : null,
-                    needManager ? 'Trưởng bộ phận' : null,
-                    'Bảo vệ',
-                    'Hoàn thành',
-                  ]
-                    .filter(Boolean)
-                    .join(' → ')}
+                  {isMaternitySelected
+                    ? [
+                        'Nhân viên',
+                        needTeamLeader ? 'Tổ trưởng' : null,
+                        'Trưởng bộ phận',
+                        'Trưởng phòng HCNS (Cấp mã QR)',
+                        'Gửi thông báo C&B (2818)',
+                      ]
+                        .filter(Boolean)
+                        .join(' → ')
+                    : [
+                        'Nhân viên',
+                        needTeamLeader ? 'Tổ trưởng' : null,
+                        needManager ? 'Trưởng bộ phận' : null,
+                        'Bảo vệ',
+                        'Hoàn thành',
+                      ]
+                        .filter(Boolean)
+                        .join(' → ')}
                 </span>
               </div>
 
@@ -1901,12 +2307,16 @@ export function GatePassView() {
 
       {/* MODAL: View QR Code */}
       {qrModalUrl && selectedPass && (
-        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-slate-900 rounded-2xl max-w-sm w-full p-6 border border-slate-200 dark:border-slate-800 shadow-2xl text-center space-y-4 animate-in fade-in zoom-in-95">
+        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4 overflow-y-auto">
+          <div className="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-5 sm:p-6 border border-slate-200 dark:border-slate-800 shadow-2xl text-center space-y-4 my-auto animate-in fade-in zoom-in-95">
             <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2">
-              <h3 className="font-bold text-base text-slate-900 dark:text-white flex items-center gap-1.5">
-                <QrCode className="w-5 h-5 text-emerald-600" />
-                <span>Mã QR Ra - Vào Cổng</span>
+              <h3 className="font-bold text-sm sm:text-base text-slate-900 dark:text-white flex items-center gap-1.5">
+                <QrCode className="w-5 h-5 text-emerald-600 shrink-0" />
+                <span>
+                  {isMaternityGatePass(selectedPass)
+                    ? 'THẺ QR RA - VÀO CỔNG (THAI SẢN / CON NHỎ)'
+                    : 'Mã QR Ra - Vào Cổng'}
+                </span>
               </h3>
               <button
                 onClick={() => setQrModalUrl(null)}
@@ -1917,17 +2327,17 @@ export function GatePassView() {
             </div>
 
             <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-              Xuất trình mã này cho <b>Bảo vệ tại cổng</b> quét mã để xác nhận thời gian vào - ra thực tế (Không cần bảo vệ đăng nhập).
+              Xuất trình mã này cho <b>Bảo vệ tại cổng</b> quét mã để xác nhận thời gian vào - ra thực tế.
             </p>
 
             {/* Approval Status notice */}
             {selectedPass.status === 'pending' ? (
               <div className="p-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-800 text-[11px] font-semibold text-amber-800 dark:text-amber-300 text-left">
-                ⚠️ Phiếu đang chờ {selectedPass.steps && selectedPass.steps[selectedPass.currentStepIndex ?? 0]?.roleRequired === 'team_leader' ? 'Tổ trưởng' : 'Trưởng bộ phận'} phê duyệt. Sau khi duyệt, bảo vệ mới có thể xác nhận cho ra cổng.
+                ⚠️ Phiếu đang chờ {selectedPass.steps && selectedPass.steps[selectedPass.currentStepIndex ?? 0]?.roleRequired === 'team_leader' ? 'Tổ trưởng' : selectedPass.steps && selectedPass.steps[selectedPass.currentStepIndex ?? 0]?.roleRequired === 'hr' ? 'Trưởng phòng HCNS' : 'Trưởng bộ phận'} phê duyệt. Sau khi duyệt, bảo vệ mới có thể xác nhận.
               </div>
             ) : selectedPass.status === 'approved' ? (
               <div className="p-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-300 dark:border-emerald-800 text-[11px] font-semibold text-emerald-800 dark:text-emerald-300 text-left">
-                ✅ Đã được phê duyệt. Sẵn sàng cho bảo vệ quét mã để xác nhận ra cổng.
+                ✅ {isMaternityGatePass(selectedPass) ? 'Đã được Trưởng phòng HCNS phê duyệt & cấp mã QR. Sử dụng trong thời gian áp dụng bên dưới.' : 'Đã được phê duyệt. Sẵn sàng cho bảo vệ quét mã để xác nhận ra cổng.'}
               </div>
             ) : selectedPass.status === 'departed' ? (
               <div className="p-2.5 rounded-xl bg-blue-50 dark:bg-blue-950/40 border border-blue-300 dark:border-blue-800 text-[11px] font-semibold text-blue-800 dark:text-blue-300 text-left">
@@ -1940,17 +2350,73 @@ export function GatePassView() {
             )}
 
             <div className="bg-white p-4 rounded-2xl border border-slate-200 inline-block shadow-sm">
-              <img src={qrModalUrl} alt="Mã QR Phiếu ra cổng" className="w-56 h-56 mx-auto" />
+              <img src={qrModalUrl} alt="Mã QR Phiếu ra cổng" className="w-52 h-52 mx-auto" />
             </div>
 
-            <div className="text-xs text-slate-700 dark:text-slate-300 space-y-1 bg-slate-50 dark:bg-slate-800/60 p-3 rounded-xl border border-slate-200 dark:border-slate-800 text-left">
-              <div className="font-bold font-mono text-emerald-600 dark:text-emerald-400 text-sm">{selectedPass.id}</div>
-              <div className="font-semibold">{selectedPass.employeeName} ({selectedPass.employeeId})</div>
-              <div className="text-[11px] text-slate-500">{selectedPass.department}</div>
-              <div className="text-[11px] font-medium text-slate-700 dark:text-slate-300 pt-0.5">Lý do: <b>{selectedPass.purpose}</b></div>
-            </div>
+            {isMaternityGatePass(selectedPass) ? (
+              <div className="text-xs text-slate-700 dark:text-slate-300 bg-slate-50 dark:bg-slate-800/60 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 text-left space-y-1.5">
+                <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-700 pb-1.5">
+                  <span className="font-bold font-mono text-emerald-600 dark:text-emerald-400 text-sm">{selectedPass.id}</span>
+                  <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${selectedPass.maternitySubType === 'di_tre' ? 'bg-blue-100 text-blue-800' : 'bg-amber-100 text-amber-800'}`}>
+                    {getMaternitySubTypeLabel(selectedPass.maternitySubType)}
+                  </span>
+                </div>
+                <div className="grid grid-cols-2 gap-1.5 pt-1">
+                  <div>
+                    <span className="text-[10px] text-slate-400 block">Họ và tên:</span>
+                    <b className="text-slate-900 dark:text-white">{selectedPass.employeeName}</b>
+                  </div>
+                  <div>
+                    <span className="text-[10px] text-slate-400 block">Mã số nhân viên:</span>
+                    <b className="font-mono text-blue-600 dark:text-blue-400">{selectedPass.employeeId}</b>
+                  </div>
+                  <div>
+                    <span className="text-[10px] text-slate-400 block">Phòng ban:</span>
+                    <b>{selectedPass.department}</b>
+                  </div>
+                  <div>
+                    <span className="text-[10px] text-slate-400 block">Ca làm việc:</span>
+                    <b>{selectedPass.shift || '-'}</b>
+                  </div>
+                </div>
+                <div className="pt-1 border-t border-slate-200 dark:border-slate-700 space-y-1">
+                  <div>
+                    <span className="text-slate-500">Lý do:</span> <b className="text-pink-700 dark:text-pink-400">{selectedPass.purpose}</b>
+                  </div>
+                  <div>
+                    <span className="text-slate-500">Thời gian áp dụng:</span>{' '}
+                    <b className="text-emerald-700 dark:text-emerald-400">
+                      Từ {formatDate(selectedPass.fromDate)} đến {formatDate(selectedPass.toDate)}
+                    </b>
+                  </div>
+                  <div>
+                    <span className="text-slate-500">Trưởng phòng HCNS duyệt:</span>{' '}
+                    <b>{selectedPass.hrApproverName || 'Trương Anh Như Quỳnh'}</b>
+                    {selectedPass.hrApprovedAt && ` (${formatDateTime(selectedPass.hrApprovedAt)})`}
+                  </div>
+                  <div className="text-[11px] text-purple-700 dark:text-purple-400 font-semibold">
+                    ✓ Đã gửi thông tin cho NV C&amp;B (2818) nắm tính công
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <div className="text-xs text-slate-700 dark:text-slate-300 space-y-1 bg-slate-50 dark:bg-slate-800/60 p-3 rounded-xl border border-slate-200 dark:border-slate-800 text-left">
+                <div className="font-bold font-mono text-emerald-600 dark:text-emerald-400 text-sm">{selectedPass.id}</div>
+                <div className="font-semibold">{selectedPass.employeeName} ({selectedPass.employeeId})</div>
+                <div className="text-[11px] text-slate-500">{selectedPass.department}</div>
+                <div className="text-[11px] font-medium text-slate-700 dark:text-slate-300 pt-0.5">Lý do: <b>{selectedPass.purpose}</b></div>
+              </div>
+            )}
 
-            <div className="flex gap-2 pt-1">
+            <div className="flex flex-wrap gap-2 pt-1">
+              <a
+                href={qrModalUrl}
+                download={`QR_${selectedPass.id}_${selectedPass.employeeId}.png`}
+                className="px-3 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-xl shadow-xs inline-flex items-center justify-center gap-1.5"
+              >
+                <Download className="w-3.5 h-3.5" />
+                <span>Tải ảnh QR</span>
+              </a>
               <button
                 onClick={() => {
                   const origin = typeof window !== 'undefined' ? window.location.origin : '';
@@ -2004,7 +2470,9 @@ export function GatePassView() {
               <div>
                 <span className="text-slate-400">Hình thức ra - vào:</span>{' '}
                 <b className="text-blue-600 dark:text-blue-400">
-                  {selectedPass.timeType === 'nghi_dau_gio'
+                  {isMaternityGatePass(selectedPass)
+                    ? `${MATERNITY_REASON} (${getMaternitySubTypeLabel(selectedPass.maternitySubType)})`
+                    : selectedPass.timeType === 'nghi_dau_gio'
                     ? 'Nghỉ đầu giờ'
                     : selectedPass.timeType === 'nghi_cuoi_gio'
                     ? 'Nghỉ cuối giờ'
@@ -2027,15 +2495,33 @@ export function GatePassView() {
               </div>
 
               <div className="bg-slate-50 dark:bg-slate-800/60 p-3 rounded-xl border border-slate-200 dark:border-slate-700/60 space-y-1">
-                {selectedPass.timeType !== 'nghi_dau_gio' && (
-                  <div>
-                    Thời gian ra dự kiến: <b>{formatDateTime(selectedPass.estimatedDepartureTime)}</b>
-                  </div>
-                )}
-                {selectedPass.timeType !== 'nghi_cuoi_gio' && (
-                  <div>
-                    Thời gian vào dự kiến: <b>{formatDateTime(selectedPass.estimatedReturnTime)}</b>
-                  </div>
+                {isMaternityGatePass(selectedPass) ? (
+                  <>
+                    <div>
+                      Hình thức: <b className="text-pink-600 dark:text-pink-400">{getMaternitySubTypeLabel(selectedPass.maternitySubType)}</b>
+                    </div>
+                    <div>
+                      Thời gian áp dụng: <b className="text-emerald-700 dark:text-emerald-400">Từ {formatDate(selectedPass.fromDate)} đến {formatDate(selectedPass.toDate)}</b>
+                    </div>
+                    {selectedPass.cbNotifiedAt && (
+                      <div className="text-purple-700 dark:text-purple-400 font-semibold">
+                        ✓ Đã gửi thông tin C&amp;B (2818) lúc {formatDateTime(selectedPass.cbNotifiedAt)}
+                      </div>
+                    )}
+                  </>
+                ) : (
+                  <>
+                    {selectedPass.timeType !== 'nghi_dau_gio' && (
+                      <div>
+                        Thời gian ra dự kiến: <b>{formatDateTime(selectedPass.estimatedDepartureTime)}</b>
+                      </div>
+                    )}
+                    {selectedPass.timeType !== 'nghi_cuoi_gio' && (
+                      <div>
+                        Thời gian vào dự kiến: <b>{formatDateTime(selectedPass.estimatedReturnTime)}</b>
+                      </div>
+                    )}
+                  </>
                 )}
                 {selectedPass.actualDepartureTime && (
                   <div className="text-emerald-600 dark:text-emerald-400">
@@ -2045,6 +2531,23 @@ export function GatePassView() {
                 {selectedPass.actualReturnTime && (
                   <div className="text-emerald-600 dark:text-emerald-400">
                     Bảo vệ xác nhận vào cổng: <b>{formatDateTime(selectedPass.actualReturnTime)}</b>
+                  </div>
+                )}
+                {isMaternityGatePass(selectedPass) && Array.isArray(selectedPass.maternityScanLogs) && selectedPass.maternityScanLogs.length > 0 && (
+                  <div className="pt-2 mt-1 border-t border-slate-200 dark:border-slate-700 space-y-1">
+                    <div className="font-bold text-[11px] text-slate-600 dark:text-slate-300">
+                      Lịch sử bảo vệ quét mã ({selectedPass.maternityScanLogs.length} lần):
+                    </div>
+                    <div className="max-h-24 overflow-y-auto space-y-1">
+                      {selectedPass.maternityScanLogs.slice().reverse().map((l) => (
+                        <div key={l.id} className="text-[11px] flex justify-between bg-white dark:bg-slate-900 px-2 py-1 rounded border border-slate-200 dark:border-slate-700">
+                          <span className="text-emerald-600 dark:text-emerald-400 font-mono">
+                            {l.action === 'return' ? 'Vào cổng' : 'Ra cổng'}: {formatDateTime(l.timestamp)}
+                          </span>
+                          <span className="text-slate-500">{l.guardName}</span>
+                        </div>
+                      ))}
+                    </div>
                   </div>
                 )}
               </div>
@@ -2146,11 +2649,24 @@ export function GatePassView() {
                     >
                       <CheckCircle2 className="w-4 h-4" />
                       <span>
-                        {selectedPass.steps &&
-                        selectedPass.steps[selectedPass.currentStepIndex ?? 0]?.roleRequired === 'team_leader' &&
-                        selectedPass.steps.some((s, idx) => idx > (selectedPass.currentStepIndex ?? 0) && s.roleRequired === 'manager')
-                          ? '✓ Tổ trưởng duyệt & Chuyển Trưởng BP'
-                          : '✓ Đồng ý phê duyệt phiếu'}
+                        {(() => {
+                          const curIdx = selectedPass.currentStepIndex ?? 0;
+                          const curRole = selectedPass.steps?.[curIdx]?.roleRequired;
+                          const nextRole = selectedPass.steps?.[curIdx + 1]?.roleRequired;
+                          if (curRole === 'team_leader' && nextRole === 'manager') {
+                            return '✓ Tổ trưởng duyệt & Chuyển Trưởng BP';
+                          }
+                          if (curRole === 'team_leader' && nextRole === 'hr') {
+                            return '✓ Tổ trưởng duyệt & Chuyển TP HCNS';
+                          }
+                          if (curRole === 'manager' && nextRole === 'hr') {
+                            return '✓ Trưởng BP duyệt & Chuyển TP HCNS';
+                          }
+                          if (curRole === 'hr' && isMaternityGatePass(selectedPass)) {
+                            return '✓ TP HCNS duyệt, Cấp mã QR & Báo C&B (2818)';
+                          }
+                          return '✓ Đồng ý phê duyệt phiếu';
+                        })()}
                       </span>
                     </button>
                     <button
@@ -2207,23 +2723,31 @@ export function GatePassView() {
                   Bảo vệ cổng xác nhận thực tế:
                 </span>
                 <div className="flex flex-wrap gap-2">
-                  {selectedPass.status === 'approved' && selectedPass.timeType === 'nghi_dau_gio' && (
+                  {selectedPass.status === 'approved' && (selectedPass.timeType === 'nghi_dau_gio' || selectedPass.maternitySubType === 'di_tre') && (
                     <button
                       onClick={() => handleConfirmEntry(selectedPass)}
                       className="flex-1 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-sm flex items-center justify-center gap-1.5"
                     >
                       <LogIn className="w-4 h-4" />
-                      <span>✓ Xác nhận nhân viên vào cổng (Đầu ca)</span>
+                      <span>
+                        {isMaternityGatePass(selectedPass)
+                          ? '✓ Xác nhận nhân viên vào cổng (Đi trễ - Thai sản)'
+                          : '✓ Xác nhận nhân viên vào cổng (Đầu ca)'}
+                      </span>
                     </button>
                   )}
 
-                  {selectedPass.status === 'approved' && selectedPass.timeType !== 'nghi_dau_gio' && (
+                  {selectedPass.status === 'approved' && selectedPass.timeType !== 'nghi_dau_gio' && selectedPass.maternitySubType !== 'di_tre' && (
                     <button
                       onClick={() => handleConfirmDeparture(selectedPass)}
                       className="flex-1 py-2 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs rounded-xl shadow-sm flex items-center justify-center gap-1.5"
                     >
                       <LogOut className="w-4 h-4" />
-                      <span>✓ Xác nhận nhân viên ra cổng</span>
+                      <span>
+                        {isMaternityGatePass(selectedPass)
+                          ? '✓ Xác nhận nhân viên ra cổng (Về sớm - Thai sản)'
+                          : '✓ Xác nhận nhân viên ra cổng'}
+                      </span>
                     </button>
                   )}
 
@@ -2297,13 +2821,20 @@ export function GatePassView() {
             )}
 
             <div className="flex justify-end gap-2 pt-2">
-              <button
-                onClick={() => handleShowQr(selectedPass)}
-                className="px-4 py-2 bg-emerald-600 text-white font-bold text-xs rounded-xl flex items-center gap-1.5"
-              >
-                <QrCode className="w-4 h-4" />
-                <span>Xem mã QR</span>
-              </button>
+              {isMaternityGatePass(selectedPass) && (selectedPass.status === 'pending' || selectedPass.status === 'rejected') ? (
+                <div className="px-3 py-2 bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800/60 text-amber-700 dark:text-amber-300 font-semibold text-xs rounded-xl flex items-center gap-1.5">
+                  <Clock className="w-4 h-4 shrink-0" />
+                  <span>Mã QR chỉ được cấp sau khi Trưởng phòng HCNS phê duyệt</span>
+                </div>
+              ) : (
+                <button
+                  onClick={() => handleShowQr(selectedPass)}
+                  className="px-4 py-2 bg-emerald-600 text-white font-bold text-xs rounded-xl flex items-center gap-1.5"
+                >
+                  <QrCode className="w-4 h-4" />
+                  <span>Xem mã QR</span>
+                </button>
+              )}
               <button
                 onClick={() => setSelectedPass(null)}
                 className="px-4 py-2 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-semibold rounded-xl"

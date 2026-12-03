@@ -134,6 +134,7 @@ function PortalAppContent() {
   // Calculate pending counts for badges based on user role and permissions
   const isSecurity = isSecurityRole(currentUser);
   const canManageOthers = isApproverRole(currentUser);
+  const canManageGatePass = canManageOthers || isHRHead(currentUser) || currentUser.role === 'hr';
   const userLeaves = filterUserLeaves(storage.getLeaveRequests(), currentUser, canManageOthers ? 'approver' : 'my');
   const userAtts = filterUserAttendances(
     storage.getAttendanceConfirms(),
@@ -143,7 +144,7 @@ function PortalAppContent() {
   const userGps = filterUserGatePasses(
     storage.getGatePasses(),
     currentUser,
-    canManageOthers || isSecurity ? 'approver' : 'my'
+    canManageGatePass || isSecurity ? 'approver' : 'my'
   );
   const userRepairs = filterUserRepairProposals(
     storage.getRepairProposals(),
@@ -163,7 +164,13 @@ function PortalAppContent() {
 
   const pendingLeaves = userLeaves.filter((l) => l.status === 'pending').length;
   const pendingAtts = userAtts.filter((a) => a.status === 'pending').length;
-  const activeGps = userGps.filter((g) => g.status === 'approved' || g.status === 'departed').length;
+  const activeGps = userGps.filter((g) =>
+    isSecurity
+      ? g.status === 'approved' || g.status === 'departed'
+      : canManageGatePass
+      ? g.status === 'pending' || g.status === 'approved' || g.status === 'departed'
+      : g.status === 'approved' || g.status === 'departed'
+  ).length;
 
   let pendingOvertime = 0;
   try {

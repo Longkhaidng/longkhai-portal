@@ -250,8 +250,32 @@ export function filterUserGatePasses(
     return passes;
   }
 
-  // HR & C&B roles can see all gate passes across company
-  if (user.role === 'hr' || user.role === 'cb') {
+  // HR & C&B roles (including 2818 & HR Head 1867)
+  if (isHRHead(user) && !isSuperAdminOrBOD(user)) {
+    if (scope === 'my') return passes.filter((p) => p.employeeId.toLowerCase() === uid);
+    if (scope === 'approver') {
+      return passes.filter((p) => {
+        if (p.employeeId.toLowerCase() === uid) return false;
+        if (p.status !== 'pending') return false;
+        if (Array.isArray(p.steps) && p.steps.length > 0) {
+          const curStep = p.steps[p.currentStepIndex ?? 0];
+          if (!curStep || curStep.status !== 'pending') return false;
+          if (curStep.roleRequired === 'hr') return true;
+          if (curStep.roleRequired === 'manager') {
+            return (
+              isSameDepartment(p.department, user.department) ||
+              curStep.approverId?.toLowerCase() === uid
+            );
+          }
+          return false;
+        }
+        return isSameDepartment(p.department, user.department);
+      });
+    }
+    return passes;
+  }
+
+  if (user.role === 'hr' || user.role === 'cb' || user.id === '2818') {
     if (scope === 'my') return passes.filter((p) => p.employeeId.toLowerCase() === uid);
     return passes;
   }

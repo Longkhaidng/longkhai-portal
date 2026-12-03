@@ -180,6 +180,97 @@ async function sendBODNotificationEmailServer(doc: any, clientEmailConfig?: any)
   }
 }
 
+async function sendMaternityCBEmailServer(doc: any, clientEmailConfig?: any) {
+  try {
+    let emailConfig: any = clientEmailConfig || null;
+    const cfgPath = fs.existsSync(path.join('/tmp', 'email-config.json'))
+      ? path.join('/tmp', 'email-config.json')
+      : path.join(BASE_DIR, 'settings', 'email-config.json');
+    if (fs.existsSync(cfgPath)) {
+      try {
+        const fileCfg = JSON.parse(fs.readFileSync(cfgPath, 'utf-8'));
+        emailConfig = { ...fileCfg, ...(clientEmailConfig || {}) };
+      } catch {}
+    }
+
+    let toEmail = 'hr.01@longkhai.com.vn';
+    let cbName = 'Nguyễn Thị Kim Yến';
+
+    const usersPath = fs.existsSync(path.join(TMP_DIR, 'settings', 'users.json'))
+      ? path.join(TMP_DIR, 'settings', 'users.json')
+      : path.join(BASE_DIR, 'settings', 'users.json');
+    if (fs.existsSync(usersPath)) {
+      try {
+        const users = JSON.parse(fs.readFileSync(usersPath, 'utf-8'));
+        if (Array.isArray(users)) {
+          const foundCB =
+            users.find((u) => u.id === '2818') ||
+            users.find((u) => u.role === 'cb' && u.email);
+          if (foundCB?.email) {
+            toEmail = foundCB.email.trim();
+            cbName = foundCB.name || cbName;
+          }
+        }
+      } catch {}
+    }
+
+    const fmtDate = (d?: string) => {
+      if (!d) return '-';
+      const p = d.slice(0, 10).split('-');
+      return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : d;
+    };
+    const subTypeLabel = doc.maternitySubType === 'di_tre' ? 'Đi trễ' : 'Về sớm';
+    const baseUrl = emailConfig?.portalBaseUrl || 'https://longkhai-portal.vercel.app';
+    const subject = `[Long Khải Portal] Thông báo C&B (2818) tính công - Phiếu Ra/Vào Cổng (Thai sản/Con nhỏ): ${doc.employeeName} (${doc.employeeId}) - Mã: ${doc.id}`;
+    const html = `
+      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #e2e8f0; border-radius: 12px;">
+        <h2 style="color: #065f46; margin-top: 0;">CN CÔNG TY CỔ PHẦN LONG KHẢI TẠI ĐÀ NẴNG</h2>
+        <h3 style="color: #047857; margin-top: 0;">THÔNG BÁO C&amp;B (2818) TÍNH CÔNG - THAI SẢN / CON NHỎ</h3>
+        <p>Kính gửi nhân viên C&amp;B <strong>${cbName} (2818)</strong>,</p>
+        <p>Phiếu đăng ký <b>CN - Thai sản/Con nhỏ</b> mã <b>${doc.id}</b> đã được Trưởng phòng HCNS phê duyệt và cấp mã QR cho nhân viên <b>${doc.employeeName} (${doc.employeeId})</b>.</p>
+        <table style="width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 13px;">
+          <tr><td style="padding: 8px; border: 1px solid #cbd5e1; font-weight: bold; width: 38%;">Mã phiếu</td><td style="padding: 8px; border: 1px solid #cbd5e1;">${doc.id}</td></tr>
+          <tr><td style="padding: 8px; border: 1px solid #cbd5e1; font-weight: bold;">Nhân viên</td><td style="padding: 8px; border: 1px solid #cbd5e1;">${doc.employeeName} (${doc.employeeId})</td></tr>
+          <tr><td style="padding: 8px; border: 1px solid #cbd5e1; font-weight: bold;">Phòng ban</td><td style="padding: 8px; border: 1px solid #cbd5e1;">${doc.department}</td></tr>
+          <tr><td style="padding: 8px; border: 1px solid #cbd5e1; font-weight: bold;">Ca làm việc</td><td style="padding: 8px; border: 1px solid #cbd5e1;">${doc.shift || '-'}</td></tr>
+          <tr><td style="padding: 8px; border: 1px solid #cbd5e1; font-weight: bold;">Hình thức</td><td style="padding: 8px; border: 1px solid #cbd5e1; color: #047857; font-weight: bold;">${subTypeLabel}</td></tr>
+          <tr><td style="padding: 8px; border: 1px solid #cbd5e1; font-weight: bold;">Thời gian áp dụng</td><td style="padding: 8px; border: 1px solid #cbd5e1; font-weight: bold;">Từ ngày ${fmtDate(doc.fromDate)} đến ngày ${fmtDate(doc.toDate)}</td></tr>
+          <tr><td style="padding: 8px; border: 1px solid #cbd5e1; font-weight: bold;">Trưởng phòng HCNS duyệt</td><td style="padding: 8px; border: 1px solid #cbd5e1;">${doc.hrApproverName || 'Trương Anh Như Quỳnh'}</td></tr>
+        </table>
+        <p style="font-size: 12px; color: #475569;">Kính gửi nhân viên C&amp;B (2818) nắm thông tin để cập nhật và tính công cho nhân viên.</p>
+        <p style="text-align: center; margin-top: 16px;"><a href="${baseUrl}" style="background-color: #047857; color: #ffffff; padding: 10px 20px; border-radius: 8px; text-decoration: none; font-weight: bold;">Xem trên Cổng Portal</a></p>
+      </div>
+    `;
+
+    const googleScriptUrl =
+      clientEmailConfig?.googleScriptUrl ||
+      doc.emailRelayUrl ||
+      doc.emailConfig?.googleScriptUrl ||
+      emailConfig?.googleScriptUrl ||
+      process.env.GOOGLE_SCRIPT_URL ||
+      DEFAULT_GOOGLE_SCRIPT_URL;
+
+    if (googleScriptUrl && googleScriptUrl.trim()) {
+      await fetch(googleScriptUrl.trim(), {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          toEmail,
+          subject,
+          html,
+          text: `Thông báo C&B (2818): Phiếu ${doc.id} - ${doc.employeeName} (${doc.employeeId}) - ${subTypeLabel} từ ${fmtDate(doc.fromDate)} đến ${fmtDate(doc.toDate)}`,
+          senderName: emailConfig?.senderName || 'Cổng Thông Tin Long Khải',
+        }),
+        redirect: 'follow',
+      });
+      return toEmail;
+    }
+  } catch (err: any) {
+    console.warn('Lỗi sendMaternityCBEmailServer:', err.message);
+  }
+  return '';
+}
+
 // Background email sender to Head of Maintenance
 async function sendMaintenanceEmailServer(doc: any, clientEmailConfig?: any) {
   try {
@@ -525,10 +616,17 @@ export async function POST(req: NextRequest) {
 
     } else if (type === 'gate_pass') {
       const stepIndex = doc.currentStepIndex ?? 0;
+      let shouldNotifyMaternityCB = false;
+      const isMaternity = doc.specificReason === 'CN - Thai sản/Con nhỏ' || Boolean(doc.maternitySubType);
       if (Array.isArray(doc.steps) && doc.steps[stepIndex]) {
         const curStep = doc.steps[stepIndex];
         curStep.status = isApprove ? 'approved' : 'rejected';
-        const roleLabel = curStep.roleRequired === 'team_leader' ? 'Tổ trưởng (Email)' : 'Trưởng bộ phận (Email)';
+        const roleLabel =
+          curStep.roleRequired === 'team_leader'
+            ? 'Tổ trưởng (Email)'
+            : curStep.roleRequired === 'hr'
+            ? 'Trưởng phòng HCNS (Email)'
+            : 'Trưởng bộ phận (Email)';
         curStep.approverName = roleLabel;
         curStep.comment = isApprove ? 'Đồng ý phê duyệt (qua Email)' : 'Từ chối (qua Email)';
         curStep.actionAt = now;
@@ -536,6 +634,9 @@ export async function POST(req: NextRequest) {
         if (curStep.roleRequired === 'team_leader') {
           doc.teamLeaderApproverName = roleLabel;
           doc.teamLeaderApprovedAt = now;
+        } else if (curStep.roleRequired === 'hr') {
+          doc.hrApproverName = roleLabel;
+          doc.hrApprovedAt = now;
         } else {
           doc.managerApproverName = roleLabel;
           doc.managerApprovedAt = now;
@@ -548,13 +649,15 @@ export async function POST(req: NextRequest) {
               // Management approval completed, pass is approved for security to scan
               doc.currentStepIndex += 1;
               doc.status = 'approved';
+              if (isMaternity) shouldNotifyMaternityCB = true;
             } else {
-              // Advance to next management step (e.g. manager)
+              // Advance to next management step (e.g. manager or hr)
               doc.currentStepIndex += 1;
               doc.status = 'pending';
             }
           } else {
             doc.status = 'approved';
+            if (isMaternity) shouldNotifyMaternityCB = true;
           }
         } else {
           doc.status = 'rejected';
@@ -567,6 +670,11 @@ export async function POST(req: NextRequest) {
         if (!isApprove) {
           doc.rejectionReason = 'Từ chối qua Email';
         }
+      }
+      if (shouldNotifyMaternityCB) {
+        const sentTo = await sendMaternityCBEmailServer(doc, emailConfig);
+        doc.cbNotifiedAt = now;
+        if (sentTo) doc.cbNotifiedEmail = sentTo;
       }
       doc.updatedAt = now;
 

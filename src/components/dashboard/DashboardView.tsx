@@ -195,10 +195,15 @@ export function DashboardView({ onNavigateTab }: DashboardViewProps) {
 
   const activeGatePasses = useMemo(() => {
     if (!currentUser) return [];
+    const viewerIsHRHead = isHRHead(currentUser);
     return rawGatePasses.filter((g) => {
       const isActive = g.status === 'approved' || g.status === 'departed' || g.status === 'pending';
       if (!isActive) return false;
       if (isSecurity) return true;
+      if (viewerIsHRHead && g.status === 'pending') {
+        const curStep = g.steps?.[g.currentStepIndex ?? 0];
+        if (curStep?.roleRequired === 'hr') return true;
+      }
       return isManagedByViewer(g.employeeId, g.department);
     });
   }, [rawGatePasses, currentUser, isSecurity, isManagedByViewer]);

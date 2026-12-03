@@ -35,6 +35,7 @@ import {
 import { formatDate, formatDateTime } from '@/lib/utils';
 import { ISSUE_TYPE_LABELS } from '@/types/attendance';
 import { checkFoodQrValidity } from '@/types/food-registration';
+import { isMaternityGatePass, getMaternitySubTypeLabel, checkMaternityGatePassValidity } from '@/types/gatePass';
 import { storage } from '@/lib/storage';
 import { User as UserType } from '@/types/user';
 import { isSecurityRole } from '@/lib/permissions';
@@ -1200,8 +1201,38 @@ function ScanConfirmContent() {
               )}
 
               {/* DETAILS: GATE PASS */}
-              {docType === 'gate_pass' && (
+              {docType === 'gate_pass' && (() => {
+                const isMaternityGP = isMaternityGatePass(docData);
+                const maternityValidity = isMaternityGP ? checkMaternityGatePassValidity(docData) : null;
+                return (
                 <div className="space-y-4">
+                  {/* Maternity Validity Alert */}
+                  {isMaternityGP && maternityValidity && !maternityValidity.isValid && (
+                    <div className="p-3.5 rounded-2xl bg-rose-950/80 border-2 border-rose-500 text-center space-y-1">
+                      <AlertTriangle className="w-7 h-7 text-rose-400 mx-auto" />
+                      <div className="font-black text-rose-300 text-sm uppercase">
+                        {maternityValidity.isExpired
+                          ? 'Phiếu đã hết thời hạn'
+                          : maternityValidity.isNotStarted
+                          ? 'Chưa đến ngày áp dụng'
+                          : 'Phiếu chưa hợp lệ'}
+                      </div>
+                      <p className="text-xs text-rose-200">{maternityValidity.message}</p>
+                    </div>
+                  )}
+
+                  {isMaternityGP && maternityValidity?.isValid && (
+                    <div className="p-3 rounded-2xl bg-emerald-950/70 border border-emerald-500/70 flex items-center gap-2.5">
+                      <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
+                      <div className="text-xs text-emerald-200">
+                        <div className="font-bold text-emerald-300">HỢP LỆ &bull; ĐÃ ĐƯỢC TRƯỞNG PHÒNG HCNS DUYỆT</div>
+                        <div>
+                          Áp dụng: <b>{formatDate(docData.fromDate)} → {formatDate(docData.toDate)}</b> ({getMaternitySubTypeLabel(docData.maternitySubType)})
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
                   <div className="p-4 rounded-2xl bg-slate-950 border border-slate-800/90 space-y-2.5">
                     <div className="flex items-center gap-2 text-xs font-bold text-slate-300 border-b border-slate-800 pb-2">
                       <Briefcase className="w-4 h-4 text-amber-400" />
@@ -1217,9 +1248,11 @@ function ScanConfirmContent() {
                       </div>
                       <div className="grid grid-cols-2 gap-2 pt-1 border-t border-slate-800/60">
                         <div>
-                          <span className="text-slate-400 text-[11px] block">Loại thời gian:</span>
+                          <span className="text-slate-400 text-[11px] block">Loại thời gian / Hình thức:</span>
                           <span className="font-semibold text-slate-200">
-                            {docData.timeType === 'nghi_dau_gio'
+                            {isMaternityGP
+                              ? `Thai sản/Con nhỏ (${getMaternitySubTypeLabel(docData.maternitySubType)})`
+                              : docData.timeType === 'nghi_dau_gio'
                               ? 'Nghỉ đầu giờ (Vào trễ)'
                               : docData.timeType === 'nghi_giua_gio'
                               ? 'Nghỉ trong giờ (Ra & Vào lại)'
@@ -1231,27 +1264,94 @@ function ScanConfirmContent() {
                         <div>
                           <span className="text-slate-400 text-[11px] block">Trạng thái:</span>
                           <span className="font-bold text-emerald-400 uppercase">
-                            {docData.status === 'approved' ? 'Đã duyệt ra cổng' : docData.status}
+                            {docData.status === 'approved' ? 'Đã duyệt' : docData.status}
                           </span>
                         </div>
+                        {docData.shift && (
+                          <div>
+                            <span className="text-slate-400 text-[11px] block">Ca làm việc:</span>
+                            <span className="font-semibold text-slate-200">{docData.shift}</span>
+                          </div>
+                        )}
+                        {isMaternityGP && docData.fromDate && docData.toDate && (
+                          <div>
+                            <span className="text-slate-400 text-[11px] block">Thời gian áp dụng:</span>
+                            <span className="font-bold text-emerald-300">
+                              {formatDate(docData.fromDate)} → {formatDate(docData.toDate)}
+                            </span>
+                          </div>
+                        )}
+                        {isMaternityGP && docData.hrApproverName && (
+                          <div className="col-span-2">
+                            <span className="text-slate-400 text-[11px] block">Trưởng phòng HCNS phê duyệt:</span>
+                            <span className="font-semibold text-blue-300">{docData.hrApproverName}</span>
+                          </div>
+                        )}
                       </div>
+
+                      {isMaternityGP && Array.isArray(docData.maternityScanLogs) && docData.maternityScanLogs.length > 0 && (
+                        <div className="p-2.5 rounded-xl bg-slate-900/70 border border-slate-800 text-[11px] text-slate-300 space-y-1 mt-1">
+                          <div className="font-bold text-slate-400">
+                            Lịch sử bảo vệ xác nhận ({docData.maternityScanLogs.length} lần):
+                          </div>
+                          <div className="max-h-24 overflow-y-auto space-y-1 pr-1 font-mono text-[10px]">
+                            {docData.maternityScanLogs.slice().reverse().map((l: any, idx: number) => (
+                              <div key={l.id || idx} className="flex items-center justify-between text-slate-300 bg-slate-950/60 px-2 py-1 rounded border border-slate-800/50">
+                                <span className="text-emerald-400">
+                                  ✓ {l.action === 'return' ? 'Vào cổng' : 'Ra cổng'}: {formatDateTime(l.timestamp)}
+                                </span>
+                                <span className="text-slate-400 font-sans">{l.guardName || 'Bảo vệ'}</span>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
                     </div>
                   </div>
 
                   {/* Gate Pass Action buttons */}
                   <div className="p-4 rounded-2xl bg-slate-950 border border-slate-800 space-y-3">
                     <div className="grid grid-cols-1 gap-2.5">
-                      {docData.status === 'approved' && docData.timeType !== 'nghi_dau_gio' && (
-                        <button
-                          type="button"
-                          disabled={isSubmitting}
-                          onClick={() => handleGatePassAction('depart')}
-                          className="w-full py-3.5 px-3 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-bold text-xs flex items-center justify-center gap-2 cursor-pointer shadow-lg shadow-amber-950"
-                        >
-                          <LogOut className="w-4 h-4" />
-                          <span>{isSubmitting ? 'ĐANG LƯU...' : 'Xác nhận cho RA CỔNG'}</span>
-                        </button>
-                      )}
+                      {docData.status === 'approved' &&
+                        (!isMaternityGP || maternityValidity?.isValid) &&
+                        (docData.timeType === 'nghi_dau_gio' || docData.maternitySubType === 'di_tre') && (
+                          <button
+                            type="button"
+                            disabled={isSubmitting}
+                            onClick={() => handleGatePassAction('return')}
+                            className="w-full py-3.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center justify-center gap-2 cursor-pointer shadow-lg shadow-emerald-950"
+                          >
+                            <LogIn className="w-4 h-4" />
+                            <span>
+                              {isSubmitting
+                                ? 'ĐANG LƯU...'
+                                : isMaternityGP
+                                ? 'Xác nhận CHO VÀO CỔNG (Đi trễ - Thai sản/Con nhỏ)'
+                                : 'Xác nhận CHO VÀO CỔNG (Nghỉ đầu giờ)'}
+                            </span>
+                          </button>
+                        )}
+
+                      {docData.status === 'approved' &&
+                        (!isMaternityGP || maternityValidity?.isValid) &&
+                        docData.timeType !== 'nghi_dau_gio' &&
+                        docData.maternitySubType !== 'di_tre' && (
+                          <button
+                            type="button"
+                            disabled={isSubmitting}
+                            onClick={() => handleGatePassAction('depart')}
+                            className="w-full py-3.5 px-3 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-bold text-xs flex items-center justify-center gap-2 cursor-pointer shadow-lg shadow-amber-950"
+                          >
+                            <LogOut className="w-4 h-4" />
+                            <span>
+                              {isSubmitting
+                                ? 'ĐANG LƯU...'
+                                : isMaternityGP
+                                ? 'Xác nhận CHO RA CỔNG (Về sớm - Thai sản/Con nhỏ)'
+                                : 'Xác nhận cho RA CỔNG'}
+                            </span>
+                          </button>
+                        )}
 
                       {docData.status === 'departed' && (
                         <button
@@ -1281,7 +1381,8 @@ function ScanConfirmContent() {
                     </div>
                   </div>
                 </div>
-              )}
+                );
+              })()}
 
               {/* DETAILS: ATTENDANCE */}
               {docType === 'attendance' && (

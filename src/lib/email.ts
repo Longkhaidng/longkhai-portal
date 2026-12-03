@@ -3,6 +3,7 @@ import { SendEmailPayload, EmailConfig } from '@/types/email';
 import { RepairProposal } from '@/types/repair';
 import { StationeryProposal, GeneralProposal } from '@/types/proposal';
 import { FoodRegistration } from '@/types/food-registration';
+import { GatePass, getMaternitySubTypeLabel } from '@/types/gatePass';
 import { isHRHead, isHROrITDepartment } from './permissions';
 import { formatDate, formatDateTime } from './utils';
 
@@ -1096,4 +1097,152 @@ export async function dispatchFoodRegistrationApprovalEmail(
   };
 
   return dispatchApprovalEmail(payload);
+}
+
+/**
+ * Dispatch informational notification email to C&B staff (2818 - Nguyễn Thị Kim Yến)
+ * when Trưởng phòng HCNS approves a "CN - Thai sản/Con nhỏ" gate pass, so C&B can track attendance.
+ */
+export async function dispatchMaternityCBNotificationEmail(
+  pass: GatePass
+): Promise<{ success: boolean; toEmail: string }> {
+  const config = storage.getEmailConfig();
+  const allUsers = storage.getUsers();
+  const origin = typeof window !== 'undefined' ? window.location.origin : '';
+  const baseUrl = config.portalBaseUrl || origin || 'https://longkhai-portal.vercel.app';
+
+  const cbUser =
+    allUsers.find((u) => u.id === '2818') ||
+    allUsers.find((u) => u.role === 'cb' && u.email);
+  const toEmail = (cbUser?.email || 'hr.01@longkhai.com.vn').trim();
+  const cbName = cbUser?.name || 'Nguyễn Thị Kim Yến';
+
+  const subTypeLabel = getMaternitySubTypeLabel(pass.maternitySubType);
+  const fromDateFmt = pass.fromDate ? formatDate(pass.fromDate) : '-';
+  const toDateFmt = pass.toDate ? formatDate(pass.toDate) : '-';
+  const tlStep = pass.steps?.find((s) => s.roleRequired === 'team_leader' && s.status === 'approved');
+  const mgrStep = pass.steps?.find((s) => s.roleRequired === 'manager' && s.status === 'approved');
+  const hrStep = pass.steps?.find((s) => s.roleRequired === 'hr' && s.status === 'approved');
+
+  const subject = `[Long Khải Portal] Thông báo C&B (2818) tính công - Phiếu Ra/Vào Cổng (Thai sản/Con nhỏ): ${pass.employeeName} (${pass.employeeId}) - Mã: ${pass.id}`;
+
+  const rows: { label: string; value: string; highlight?: boolean }[] = [
+    { label: 'Mã phiếu', value: pass.id, highlight: true },
+    { label: 'Họ và tên & MSNV', value: `${pass.employeeName} (${pass.employeeId})`, highlight: true },
+    { label: 'Phòng ban / Bộ phận', value: pass.department },
+    { label: 'Ca làm việc', value: pass.shift || '-' },
+    { label: 'Lý do ra - vào cổng', value: pass.purpose || 'CN - Thai sản/Con nhỏ' },
+    { label: 'Hình thức', value: subTypeLabel, highlight: true },
+    { label: 'Thời gian áp dụng', value: `Từ ngày ${fromDateFmt} đến ngày ${toDateFmt}`, highlight: true },
+  ];
+
+  if (tlStep) {
+    rows.push({
+      label: 'Tổ trưởng đã duyệt',
+      value: `${tlStep.approverName || pass.teamLeaderApproverName || 'Tổ trưởng'}${tlStep.actionAt ? ` (${formatDateTime(tlStep.actionAt)})` : ''}`,
+    });
+  }
+  if (mgrStep || pass.managerApproverName) {
+    rows.push({
+      label: 'Trưởng bộ phận đã duyệt',
+      value: `${mgrStep?.approverName || pass.managerApproverName || 'Trưởng bộ phận'}${mgrStep?.actionAt || pass.managerApprovedAt ? ` (${formatDateTime(mgrStep?.actionAt || pass.managerApprovedAt || '')})` : ''}`,
+    });
+  }
+  rows.push({
+    label: 'Trưởng phòng HCNS phê duyệt',
+    value: `${hrStep?.approverName || pass.hrApproverName || 'Trương Anh Như Quỳnh'}${hrStep?.actionAt || pass.hrApprovedAt ? ` (${formatDateTime(hrStep?.actionAt || pass.hrApprovedAt || '')})` : ''}`,
+  });
+  rows.push({
+    label: 'Trạng thái',
+    value: 'Đã duyệt & Cấp mã QR cho nhân viên',
+  });
+
+  const rowsHtml = rows
+    .map(
+      (item, idx) => `
+      <tr style="background-color: ${idx % 2 === 0 ? '#ffffff' : '#f8fafc'};">
+        <td style="padding: 10px 14px; border-bottom: 1px solid #e2e8f0; font-weight: 600; color: #475569; width: 38%; font-size: 13px;">
+          ${item.label}
+        </td>
+        <td style="padding: 10px 14px; border-bottom: 1px solid #e2e8f0; color: ${item.highlight ? '#047857' : '#1e293b'}; font-weight: ${item.highlight ? '700' : '500'}; font-size: 13px;">
+          ${item.value}
+        </td>
+      </tr>
+    `
+    )
+    .join('');
+
+  const html = `
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <title>${subject}</title>
+</head>
+<body style="margin: 0; padding: 0; background-color: #f1f5f9; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #334155; line-height: 1.6;">
+  <div style="max-width: 600px; margin: 30px auto; background-color: #ffffff; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08); border: 1px solid #e2e8f0;">
+    <div style="background: linear-gradient(135deg, #065f46 0%, #047857 100%); padding: 26px 20px; text-align: center; color: #ffffff;">
+      <div style="font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; color: #a7f3d0; margin-bottom: 6px;">
+        CN CÔNG TY CỔ PHẦN LONG KHẢI TẠI ĐÀ NẴNG
+      </div>
+      <h1 style="margin: 0; font-size: 19px; font-weight: 900; color: #ffffff;">
+        THÔNG BÁO C&amp;B (2818) TÍNH CÔNG - THAI SẢN / CON NHỎ
+      </h1>
+      <div style="display: inline-block; margin-top: 10px; background-color: rgba(255, 255, 255, 0.2); border: 1px solid rgba(255, 255, 255, 0.3); padding: 4px 14px; border-radius: 16px; font-size: 12px; font-family: monospace; font-weight: bold;">
+        MÃ PHIẾU: ${pass.id}
+      </div>
+    </div>
+
+    <div style="padding: 24px;">
+      <p style="margin-top: 0; font-size: 14px; color: #1e293b;">
+        Kính gửi nhân viên C&amp;B <strong>${cbName} (2818)</strong>,
+      </p>
+      <div style="background-color: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 12px; padding: 14px; margin-bottom: 18px; color: #065f46; font-size: 13px;">
+        <b>✓ Phiếu đăng ký Thai sản / Con nhỏ đã được Trưởng phòng HCNS phê duyệt &amp; cấp mã QR:</b>
+        <p style="margin: 6px 0 0 0;">
+          Kính gửi nhân viên C&amp;B (2818 - ${cbName}) nắm thông tin để cập nhật và tính công cho nhân viên <b>${pass.employeeName} (${pass.employeeId})</b>. (Email thông tin &bull; Không yêu cầu thao tác phê duyệt).
+        </p>
+      </div>
+
+      <table style="width: 100%; border-collapse: collapse; font-size: 13px; margin-bottom: 20px; border-radius: 8px; overflow: hidden; border: 1px solid #e2e8f0;">
+        <tbody>
+          ${rowsHtml}
+        </tbody>
+      </table>
+
+      <div style="text-align: center; margin: 20px 0 10px 0;">
+        <a href="${baseUrl}" style="display: inline-block; background-color: #047857; color: #ffffff; text-decoration: none; padding: 11px 24px; font-size: 12.5px; font-weight: 700; border-radius: 10px;">
+          XEM CHI TIẾT TRÊN CỔNG PORTAL
+        </a>
+      </div>
+
+      <div style="text-align: center; margin-top: 24px; padding-top: 18px; border-top: 1px dashed #cbd5e1; font-size: 12px; color: #64748b;">
+        Hệ thống Quản trị &amp; Điều hành Nội bộ Long Khải Portal &bull; Tự động thông báo C&amp;B
+      </div>
+    </div>
+  </div>
+</body>
+</html>
+  `;
+
+  try {
+    await fetch('/api/send-email', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        toEmail,
+        subject,
+        html,
+        text: rows.map((r) => `- ${r.label}: ${r.value}`).join('\n'),
+        type: 'gate_pass',
+        docId: pass.id,
+        employeeName: pass.employeeName,
+        emailConfig: config,
+      }),
+    });
+    return { success: true, toEmail };
+  } catch (err) {
+    console.warn('Lỗi dispatchMaternityCBNotificationEmail:', err);
+    return { success: false, toEmail };
+  }
 }
