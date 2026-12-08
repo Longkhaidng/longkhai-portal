@@ -96,8 +96,22 @@ const STORAGE_KEYS = {
 };
 
 class StorageService {
+  private activeSyncPromise: Promise<boolean> | null = null;
+  private lastSyncSuccessAt = 0;
+
   private isClient(): boolean {
     return typeof window !== 'undefined';
+  }
+
+  private safeSetItem(key: string, value: string): boolean {
+    if (!this.isClient()) return false;
+    try {
+      localStorage.setItem(key, value);
+      return true;
+    } catch (e) {
+      console.warn(`localStorage.setItem failed for ${key}:`, e);
+      return false;
+    }
   }
 
   // --- GITHUB CONFIG ---
@@ -231,7 +245,7 @@ class StorageService {
         if (Array.isArray(parsed) && parsed.length > 0) return sortNewestFirst(parsed);
       }
     } catch {}
-    localStorage.setItem(STORAGE_KEYS.POSITIONS, JSON.stringify(INITIAL_POSITIONS));
+    this.safeSetItem(STORAGE_KEYS.POSITIONS, JSON.stringify(INITIAL_POSITIONS));
     return INITIAL_POSITIONS;
   }
 
@@ -259,7 +273,7 @@ class StorageService {
         if (Array.isArray(parsed) && parsed.length > 0) return parsed;
       }
     } catch {}
-    localStorage.setItem(STORAGE_KEYS.DEPARTMENTS, JSON.stringify(INITIAL_DEPARTMENTS));
+    this.safeSetItem(STORAGE_KEYS.DEPARTMENTS, JSON.stringify(INITIAL_DEPARTMENTS));
     return INITIAL_DEPARTMENTS;
   }
 
@@ -287,7 +301,7 @@ class StorageService {
         if (Array.isArray(parsed) && parsed.length > 0) return parsed;
       }
     } catch {}
-    localStorage.setItem(STORAGE_KEYS.WEB_INTEGRATIONS, JSON.stringify(INITIAL_WEB_INTEGRATIONS));
+    this.safeSetItem(STORAGE_KEYS.WEB_INTEGRATIONS, JSON.stringify(INITIAL_WEB_INTEGRATIONS));
     return INITIAL_WEB_INTEGRATIONS;
   }
 
@@ -315,7 +329,7 @@ class StorageService {
         if (Array.isArray(users) && users.length > 0) return users;
       }
     } catch {}
-    localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify([INITIAL_ROOT_ADMIN]));
+    this.safeSetItem(STORAGE_KEYS.USERS, JSON.stringify([INITIAL_ROOT_ADMIN]));
     return [INITIAL_ROOT_ADMIN];
   }
 
@@ -1148,10 +1162,34 @@ class StorageService {
    * Automatically fetch latest server data and populate localStorage
    * (Solves multi-browser and multi-computer synchronization)
    */
-  async syncFromServer(): Promise<boolean> {
+  async syncFromServer(options?: { force?: boolean }): Promise<boolean> {
     if (!this.isClient()) return false;
+    if (this.activeSyncPromise) {
+      return this.activeSyncPromise;
+    }
+    if (!options?.force && Date.now() - this.lastSyncSuccessAt < 5000) {
+      return true;
+    }
+
+    this.activeSyncPromise = this._executeSyncFromServer().finally(() => {
+      this.activeSyncPromise = null;
+    });
+    return this.activeSyncPromise;
+  }
+
+  private async _executeSyncFromServer(): Promise<boolean> {
+    const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timeoutId = setTimeout(() => {
+      try {
+        controller?.abort();
+      } catch {}
+    }, 8000);
+
     try {
-      const res = await fetch('/api/sync', { cache: 'no-store' });
+      const res = await fetch('/api/sync', {
+        cache: 'no-store',
+        signal: controller?.signal,
+      });
       if (!res.ok) return false;
       const json = await res.json();
       if (!json.success || !json.data) return false;
@@ -1269,22 +1307,33 @@ class StorageService {
         return Array.from(map.values());
       };
 
+      const compactAttachments = <T extends { attachments?: any[] }>(list: T[]): T[] =>
+        list.map((item) => {
+          if (!Array.isArray(item.attachments) || item.attachments.length === 0) return item;
+          return {
+            ...item,
+            attachments: item.attachments.map((att: any) =>
+              att?.data && att.data.length > 50000 ? { ...att, data: '' } : att
+            ),
+          };
+        });
+
       if (Array.isArray(users) && users.length > 0) {
-        localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(users));
+        this.safeSetItem(STORAGE_KEYS.USERS, JSON.stringify(users));
       }
       if (Array.isArray(departments) && departments.length > 0) {
-        localStorage.setItem(STORAGE_KEYS.DEPARTMENTS, JSON.stringify(departments));
+        this.safeSetItem(STORAGE_KEYS.DEPARTMENTS, JSON.stringify(departments));
       }
       if (Array.isArray(positions) && positions.length > 0) {
-        localStorage.setItem(STORAGE_KEYS.POSITIONS, JSON.stringify(positions));
+        this.safeSetItem(STORAGE_KEYS.POSITIONS, JSON.stringify(positions));
       }
       if (Array.isArray(webIntegrations) && webIntegrations.length > 0) {
-        localStorage.setItem(STORAGE_KEYS.WEB_INTEGRATIONS, JSON.stringify(webIntegrations));
+        this.safeSetItem(STORAGE_KEYS.WEB_INTEGRATIONS, JSON.stringify(webIntegrations));
       }
       if (Array.isArray(foodRegistrations)) {
         const local = this.getFoodRegistrations();
         const merged = mergeWithRecentLocal(foodRegistrations, local, 'food_registration', formatDocId);
-        localStorage.setItem(STORAGE_KEYS.FOOD_REGISTRATIONS, JSON.stringify(merged));
+        this.safeSetItem(STORAGE_KEYS.FOOD_REGISTRATIONS, JSON.stringify(merged));
         try {
           window.dispatchEvent(new Event('food_registrations_updated'));
         } catch {}
@@ -1292,43 +1341,47 @@ class StorageService {
       if (Array.isArray(leaveRequests)) {
         const local = this.getLeaveRequests();
         const merged = mergeWithRecentLocal(leaveRequests, local, 'leave_request', formatDocId);
-        localStorage.setItem(STORAGE_KEYS.LEAVE_REQUESTS, JSON.stringify(merged));
+        this.safeSetItem(STORAGE_KEYS.LEAVE_REQUESTS, JSON.stringify(merged));
       }
       if (Array.isArray(gatePasses)) {
         const local = this.getGatePasses();
         const merged = mergeWithRecentLocal(gatePasses, local, 'gate_pass', formatDocId);
-        localStorage.setItem(STORAGE_KEYS.GATE_PASSES, JSON.stringify(merged));
+        this.safeSetItem(STORAGE_KEYS.GATE_PASSES, JSON.stringify(merged));
       }
       if (Array.isArray(attendanceConfirms)) {
         const local = this.getAttendanceConfirms();
         const merged = mergeWithRecentLocal(attendanceConfirms, local, 'attendance', formatDocId);
-        localStorage.setItem(STORAGE_KEYS.ATTENDANCE_CONFIRMS, JSON.stringify(merged));
+        this.safeSetItem(STORAGE_KEYS.ATTENDANCE_CONFIRMS, JSON.stringify(merged));
       }
       if (Array.isArray(repairProposals)) {
         const local = this.getRepairProposals();
         const merged = mergeWithRecentLocal(repairProposals, local, 'repair', formatDocId);
-        localStorage.setItem(STORAGE_KEYS.REPAIR_PROPOSALS, JSON.stringify(merged));
+        if (!this.safeSetItem(STORAGE_KEYS.REPAIR_PROPOSALS, JSON.stringify(merged))) {
+          this.safeSetItem(STORAGE_KEYS.REPAIR_PROPOSALS, JSON.stringify(compactAttachments(merged)));
+        }
       }
       if (Array.isArray(stationeryProposals)) {
         const local = this.getStationeryProposals();
         const merged = mergeWithRecentLocal(stationeryProposals, local, 'stationery', formatDocId);
-        localStorage.setItem(STORAGE_KEYS.STATIONERY_PROPOSALS, JSON.stringify(merged));
+        this.safeSetItem(STORAGE_KEYS.STATIONERY_PROPOSALS, JSON.stringify(merged));
       }
       if (Array.isArray(generalProposals)) {
         const local = this.getGeneralProposals();
         const merged = mergeWithRecentLocal(generalProposals, local, 'general_proposal', formatDocId);
-        localStorage.setItem(STORAGE_KEYS.GENERAL_PROPOSALS, JSON.stringify(merged));
+        if (!this.safeSetItem(STORAGE_KEYS.GENERAL_PROPOSALS, JSON.stringify(merged))) {
+          this.safeSetItem(STORAGE_KEYS.GENERAL_PROPOSALS, JSON.stringify(compactAttachments(merged)));
+        }
       }
       if (Array.isArray(overtimeRegistrations)) {
         const local = this.getOvertimeRegistrations();
         const merged = mergeWithRecentLocal(overtimeRegistrations, local, 'overtime');
-        localStorage.setItem(STORAGE_KEYS.OVERTIME_REGISTRATIONS, JSON.stringify(merged));
+        this.safeSetItem(STORAGE_KEYS.OVERTIME_REGISTRATIONS, JSON.stringify(merged));
       }
       if (Array.isArray(overtimeMealMenus) && overtimeMealMenus.length > 0) {
-        localStorage.setItem(STORAGE_KEYS.OVERTIME_MEAL_MENUS, JSON.stringify(overtimeMealMenus));
+        this.safeSetItem(STORAGE_KEYS.OVERTIME_MEAL_MENUS, JSON.stringify(overtimeMealMenus));
       }
       if (Array.isArray(cameras) && cameras.length > 0) {
-        localStorage.setItem(STORAGE_KEYS.CAMERAS, JSON.stringify(cameras));
+        this.safeSetItem(STORAGE_KEYS.CAMERAS, JSON.stringify(cameras));
         try {
           window.dispatchEvent(new Event('cameras_updated'));
         } catch {}
@@ -1337,7 +1390,10 @@ class StorageService {
         const clearedFoodInsp = clearedMap['food_inspection_3step'] || 0;
         const serverTime = new Date(foodInspection3Step?.updatedAt || 0).getTime();
         if (!clearedFoodInsp || serverTime > clearedFoodInsp) {
-          const localRaw = localStorage.getItem(STORAGE_KEYS.FOOD_INSPECTION_3STEP);
+          let localRaw: string | null = null;
+          try {
+            localRaw = localStorage.getItem(STORAGE_KEYS.FOOD_INSPECTION_3STEP);
+          } catch {}
           let shouldOverwrite = true;
           if (localRaw) {
             try {
@@ -1349,7 +1405,7 @@ class StorageService {
             } catch {}
           }
           if (shouldOverwrite) {
-            localStorage.setItem(STORAGE_KEYS.FOOD_INSPECTION_3STEP, JSON.stringify(foodInspection3Step));
+            this.safeSetItem(STORAGE_KEYS.FOOD_INSPECTION_3STEP, JSON.stringify(foodInspection3Step));
             try {
               window.dispatchEvent(new Event('food_inspection_updated'));
             } catch {}
@@ -1359,13 +1415,13 @@ class StorageService {
       if (Array.isArray(cameraRequests)) {
         const local = this.getCameraRequests();
         const merged = mergeWithRecentLocal(cameraRequests, local, 'camera_request');
-        localStorage.setItem(STORAGE_KEYS.CAMERA_REQUESTS, JSON.stringify(merged));
+        this.safeSetItem(STORAGE_KEYS.CAMERA_REQUESTS, JSON.stringify(merged));
         try {
           window.dispatchEvent(new Event('camera_requests_updated'));
         } catch {}
       }
       if (Array.isArray(stationeryItems) && stationeryItems.length > 0) {
-        localStorage.setItem(STORAGE_KEYS.STATIONERY_ITEMS, JSON.stringify(stationeryItems));
+        this.safeSetItem(STORAGE_KEYS.STATIONERY_ITEMS, JSON.stringify(stationeryItems));
       }
       if (Array.isArray(pcccDevices) && pcccDevices.length > 0) {
         const clean = pcccDevices.map((d: any) => ({
@@ -1373,12 +1429,12 @@ class StorageService {
           category: inferPCCCCategory(d.category, d.name, d.id, d.specs),
           inspectionExpiry: formatPCCCDate(d.inspectionExpiry),
         }));
-        localStorage.setItem(STORAGE_KEYS.PCCC_DEVICES, JSON.stringify(clean));
+        this.safeSetItem(STORAGE_KEYS.PCCC_DEVICES, JSON.stringify(clean));
       }
       if (Array.isArray(pcccInspections)) {
         const local = this.getPCCCInspections();
         const merged = mergeWithRecentLocal(pcccInspections, local, 'pccc_inspections');
-        localStorage.setItem(STORAGE_KEYS.PCCC_INSPECTIONS, JSON.stringify(merged));
+        this.safeSetItem(STORAGE_KEYS.PCCC_INSPECTIONS, JSON.stringify(merged));
       }
       const clearedPeriodic = clearedMap['periodic_inspections'] || 0;
       if (Array.isArray(periodicFirstAid)) {
@@ -1395,7 +1451,7 @@ class StorageService {
             map.set(id, { ...it, id });
           }
         });
-        localStorage.setItem(STORAGE_KEYS.PERIODIC_FIRST_AID, JSON.stringify(Array.from(map.values())));
+        this.safeSetItem(STORAGE_KEYS.PERIODIC_FIRST_AID, JSON.stringify(Array.from(map.values())));
       }
       if (Array.isArray(periodicEyewash)) {
         const local = this.getEyewashInspections();
@@ -1411,7 +1467,7 @@ class StorageService {
             map.set(id, { ...it, id });
           }
         });
-        localStorage.setItem(STORAGE_KEYS.PERIODIC_EYEWASH, JSON.stringify(Array.from(map.values())));
+        this.safeSetItem(STORAGE_KEYS.PERIODIC_EYEWASH, JSON.stringify(Array.from(map.values())));
       }
       if (Array.isArray(periodicStormwater)) {
         const local = this.getStormwaterInspections();
@@ -1427,7 +1483,7 @@ class StorageService {
             map.set(id, { ...it, id });
           }
         });
-        localStorage.setItem(STORAGE_KEYS.PERIODIC_STORMWATER, JSON.stringify(Array.from(map.values())));
+        this.safeSetItem(STORAGE_KEYS.PERIODIC_STORMWATER, JSON.stringify(Array.from(map.values())));
       }
       if (Array.isArray(periodicGroundwaterSoil)) {
         const local = this.getGroundwaterSoilInspections();
@@ -1443,7 +1499,7 @@ class StorageService {
             map.set(id, { ...it, id });
           }
         });
-        localStorage.setItem(STORAGE_KEYS.PERIODIC_GROUNDWATER_SOIL, JSON.stringify(Array.from(map.values())));
+        this.safeSetItem(STORAGE_KEYS.PERIODIC_GROUNDWATER_SOIL, JSON.stringify(Array.from(map.values())));
       }
       if (emailConfig) {
         const local = this.getEmailConfig();
@@ -1452,11 +1508,13 @@ class StorageService {
           merged.googleScriptUrl =
             'https://script.google.com/macros/s/AKfycbwae17eQ6M6fj6SG3o_n3z8AdDCIdt4Ki_pqkjt4XkccWpMtb6OHSmjvvtyzPbU3_bOLQ/exec';
         }
-        localStorage.setItem(STORAGE_KEYS.EMAIL_CONFIG, JSON.stringify(merged));
+        this.safeSetItem(STORAGE_KEYS.EMAIL_CONFIG, JSON.stringify(merged));
       }
       if (githubConfig && githubConfig.token) {
-        localStorage.setItem(STORAGE_KEYS.GITHUB_CONFIG, JSON.stringify(githubConfig));
+        this.safeSetItem(STORAGE_KEYS.GITHUB_CONFIG, JSON.stringify(githubConfig));
       }
+
+      this.lastSyncSuccessAt = Date.now();
 
       // Notify any listening components in current window to re-render
       if (typeof window !== 'undefined') {
@@ -1467,6 +1525,8 @@ class StorageService {
     } catch (e) {
       console.warn('syncFromServer error:', e);
       return false;
+    } finally {
+      clearTimeout(timeoutId);
     }
   }
 

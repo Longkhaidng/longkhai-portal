@@ -25,11 +25,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const loadSession = () => {
     try {
-      let savedEmpId = localStorage.getItem(SESSION_KEY);
+      let savedEmpId: string | null = null;
+      try {
+        savedEmpId = localStorage.getItem(SESSION_KEY);
+      } catch {}
       if (savedEmpId) {
         if (savedEmpId.toUpperCase() === 'ADMIN01') {
           savedEmpId = '2265';
-          localStorage.setItem(SESSION_KEY, '2265');
+          try {
+            localStorage.setItem(SESSION_KEY, '2265');
+          } catch {}
         }
         const users = storage.getUsers();
         const found = users.find(
@@ -38,8 +43,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         if (found) {
           setCurrentUser(found);
         } else {
-          localStorage.removeItem(SESSION_KEY);
-          setCurrentUser(null);
+          // Only clear saved session if server users list is actually loaded (> 1 user)
+          if (users.length > 1) {
+            try {
+              localStorage.removeItem(SESSION_KEY);
+            } catch {}
+            setCurrentUser(null);
+          }
         }
       }
     } catch (e) {
@@ -50,9 +60,31 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   useEffect(() => {
-    // 1. Initial sync from server on mount
-    storage.syncFromServer().finally(() => {
+    let mounted = true;
+    let hasCachedUsers = false;
+    try {
+      const cached = localStorage.getItem('lk_portal_users');
+      hasCachedUsers = Boolean(cached && cached.length > 50);
+    } catch {}
+
+    // If user list is already cached locally, enter immediately without blocking on network sync
+    if (hasCachedUsers) {
       loadSession();
+    }
+
+    // Hard safety guard: never stay stuck on loading screen longer than 3.5s on mobile / iPhone
+    const fallbackTimer = setTimeout(() => {
+      if (mounted) {
+        loadSession();
+      }
+    }, 3500);
+
+    // 1. Initial sync from server on mount (updates UI once complete)
+    storage.syncFromServer({ force: true }).finally(() => {
+      clearTimeout(fallbackTimer);
+      if (mounted) {
+        loadSession();
+      }
     });
 
     // 2. Periodic sync every 30s to keep cross-device data always fresh
@@ -74,6 +106,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     window.addEventListener('focus', handleFocus);
 
     return () => {
+      mounted = false;
+      clearTimeout(fallbackTimer);
       clearInterval(intervalId);
       document.removeEventListener('visibilitychange', handleVisibilityChange);
       window.removeEventListener('focus', handleFocus);
@@ -100,7 +134,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     // If not found in local cache, sync from server first!
     if (!user) {
-      await storage.syncFromServer();
+      await storage.syncFromServer({ force: true });
       users = storage.getUsers();
       user = users.find(
         (u) => u.id.toLowerCase() === cleanId.toLowerCase()

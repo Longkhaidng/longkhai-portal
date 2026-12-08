@@ -48,13 +48,25 @@ import {
 } from '@/lib/permissions';
 
 function PortalAppContent() {
-  const { currentUser, isLoading, hasPermission } = useAuth();
+  const { currentUser, isLoading, hasPermission, reloadCurrentUser } = useAuth();
   const [currentTab, setCurrentTab] = useState<string>('dashboard');
   const [viewingWebSite, setViewingWebSite] = useState<WebIntegration | null>(null);
   const [dataVersion, setDataVersion] = useState(0);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [gasScanFromUrl, setGasScanFromUrl] = useState(false);
   const [gasStationFromUrl, setGasStationFromUrl] = useState<string | undefined>(undefined);
+  const [showSlowBootActions, setShowSlowBootActions] = useState(false);
+
+  React.useEffect(() => {
+    if (!isLoading) {
+      setShowSlowBootActions(false);
+      return;
+    }
+    const timer = setTimeout(() => {
+      setShowSlowBootActions(true);
+    }, 4500);
+    return () => clearTimeout(timer);
+  }, [isLoading]);
 
   React.useEffect(() => {
     const handleStorageChange = () => {
@@ -70,13 +82,14 @@ function PortalAppContent() {
       setIsMobileMenuOpen(false);
     };
     window.addEventListener('orientationchange', handleOrientationChange);
-    if (typeof window !== 'undefined' && window.screen?.orientation) {
-      window.screen.orientation.addEventListener('change', handleOrientationChange);
+    const orientationObj = typeof window !== 'undefined' ? window.screen?.orientation : undefined;
+    if (orientationObj && typeof orientationObj.addEventListener === 'function') {
+      orientationObj.addEventListener('change', handleOrientationChange);
     }
     return () => {
       window.removeEventListener('orientationchange', handleOrientationChange);
-      if (typeof window !== 'undefined' && window.screen?.orientation) {
-        window.screen.orientation.removeEventListener('change', handleOrientationChange);
+      if (orientationObj && typeof orientationObj.removeEventListener === 'function') {
+        orientationObj.removeEventListener('change', handleOrientationChange);
       }
     };
   }, []);
@@ -117,11 +130,29 @@ function PortalAppContent() {
   // Loading state
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-slate-900 flex flex-col items-center justify-center text-white">
+      <div className="min-h-screen bg-slate-900 flex flex-col items-center justify-center text-white px-4 text-center">
         <div className="w-10 h-10 border-3 border-blue-500/30 border-t-blue-500 rounded-full animate-spin mb-4" />
         <p className="text-xs uppercase tracking-widest text-slate-400 font-bold">
           Đang khởi động Cổng Thông Tin Long Khải...
         </p>
+        {showSlowBootActions && (
+          <div className="mt-6 flex flex-col sm:flex-row items-center gap-2.5 animate-in fade-in duration-200">
+            <button
+              type="button"
+              onClick={() => reloadCurrentUser()}
+              className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold shadow-md transition-colors cursor-pointer"
+            >
+              Vào hệ thống ngay
+            </button>
+            <button
+              type="button"
+              onClick={() => window.location.reload()}
+              className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold border border-slate-700 transition-colors cursor-pointer"
+            >
+              Tải lại trang
+            </button>
+          </div>
+        )}
       </div>
     );
   }
