@@ -1,33 +1,12 @@
 'use client';
 
 import React, { useState } from 'react';
+import dynamic from 'next/dynamic';
 import { AuthProvider, useAuth } from '@/lib/auth-context';
 import { LoginForm } from '@/components/auth/LoginForm';
 import { Sidebar } from '@/components/layout/Sidebar';
 import { Header } from '@/components/layout/Header';
-import { DashboardView } from '@/components/dashboard/DashboardView';
-import { DepartmentManagementView } from '@/components/departments/DepartmentManagementView';
-import { LeaveView } from '@/components/leave/LeaveView';
-import { AttendanceView } from '@/components/attendance/AttendanceView';
-import { GatePassView } from '@/components/gatepass/GatePassView';
-import { OvertimeView } from '@/components/overtime/OvertimeView';
-import { ProposalHubView } from '@/components/proposals/ProposalHubView';
-import { PCCCInspectionView } from '@/components/pccc/PCCCInspectionView';
-import { GasInspectionView } from '@/components/gas-inspection/GasInspectionView';
-import { PeriodicInspectionView } from '@/components/periodic-inspection/PeriodicInspectionView';
-import { FoodRegistrationView } from '@/components/food-registration/FoodRegistrationView';
-import { FoodInspection3StepView } from '@/components/food-inspection/FoodInspection3StepView';
-import { CameraSurveillanceView } from '@/components/camera/CameraSurveillanceView';
 import { checkFoodQrValidity } from '@/types/food-registration';
-import { AnnouncementView } from '@/components/announcements/AnnouncementView';
-import { DynamicFormsView } from '@/components/forms/DynamicFormsView';
-import { ReportsView } from '@/components/reports/ReportsView';
-import { WebIntegrationManagementView } from '@/components/web-integrations/WebIntegrationManagementView';
-import { EmbeddedWebView } from '@/components/web-integrations/EmbeddedWebView';
-import { PluginsView } from '@/components/plugins/PluginsView';
-import { UserManagementView } from '@/components/users/UserManagementView';
-import { SettingsView } from '@/components/settings/SettingsView';
-import { DeploymentGuideView } from '@/components/guide/DeploymentGuideView';
 import { CategoryPermission, WebIntegration } from '@/types/user';
 import { ShieldAlert, Lock } from 'lucide-react';
 import { storage } from '@/lib/storage';
@@ -47,6 +26,106 @@ import {
   canApproveFoodHR,
 } from '@/lib/permissions';
 
+function TabLoadingFallback() {
+  return (
+    <div className="min-h-[40vh] flex flex-col items-center justify-center text-center p-8">
+      <div className="w-8 h-8 border-2 border-blue-500/30 border-t-blue-600 rounded-full animate-spin mb-3" />
+      <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+        Đang tải phân hệ...
+      </p>
+    </div>
+  );
+}
+
+const DashboardView = dynamic(
+  () => import('@/components/dashboard/DashboardView').then((m) => m.DashboardView),
+  { ssr: false, loading: () => <TabLoadingFallback /> }
+);
+const DepartmentManagementView = dynamic(
+  () => import('@/components/departments/DepartmentManagementView').then((m) => m.DepartmentManagementView),
+  { ssr: false, loading: () => <TabLoadingFallback /> }
+);
+const LeaveView = dynamic(
+  () => import('@/components/leave/LeaveView').then((m) => m.LeaveView),
+  { ssr: false, loading: () => <TabLoadingFallback /> }
+);
+const AttendanceView = dynamic(
+  () => import('@/components/attendance/AttendanceView').then((m) => m.AttendanceView),
+  { ssr: false, loading: () => <TabLoadingFallback /> }
+);
+const GatePassView = dynamic(
+  () => import('@/components/gatepass/GatePassView').then((m) => m.GatePassView),
+  { ssr: false, loading: () => <TabLoadingFallback /> }
+);
+const OvertimeView = dynamic(
+  () => import('@/components/overtime/OvertimeView').then((m) => m.OvertimeView),
+  { ssr: false, loading: () => <TabLoadingFallback /> }
+);
+const ProposalHubView = dynamic(
+  () => import('@/components/proposals/ProposalHubView').then((m) => m.ProposalHubView),
+  { ssr: false, loading: () => <TabLoadingFallback /> }
+);
+const PCCCInspectionView = dynamic(
+  () => import('@/components/pccc/PCCCInspectionView').then((m) => m.PCCCInspectionView),
+  { ssr: false, loading: () => <TabLoadingFallback /> }
+);
+const GasInspectionView = dynamic(
+  () => import('@/components/gas-inspection/GasInspectionView').then((m) => m.GasInspectionView),
+  { ssr: false, loading: () => <TabLoadingFallback /> }
+);
+const PeriodicInspectionView = dynamic(
+  () => import('@/components/periodic-inspection/PeriodicInspectionView').then((m) => m.PeriodicInspectionView),
+  { ssr: false, loading: () => <TabLoadingFallback /> }
+);
+const FoodRegistrationView = dynamic(
+  () => import('@/components/food-registration/FoodRegistrationView').then((m) => m.FoodRegistrationView),
+  { ssr: false, loading: () => <TabLoadingFallback /> }
+);
+const FoodInspection3StepView = dynamic(
+  () => import('@/components/food-inspection/FoodInspection3StepView').then((m) => m.FoodInspection3StepView),
+  { ssr: false, loading: () => <TabLoadingFallback /> }
+);
+const CameraSurveillanceView = dynamic(
+  () => import('@/components/camera/CameraSurveillanceView').then((m) => m.CameraSurveillanceView),
+  { ssr: false, loading: () => <TabLoadingFallback /> }
+);
+const AnnouncementView = dynamic(
+  () => import('@/components/announcements/AnnouncementView').then((m) => m.AnnouncementView),
+  { ssr: false, loading: () => <TabLoadingFallback /> }
+);
+const DynamicFormsView = dynamic(
+  () => import('@/components/forms/DynamicFormsView').then((m) => m.DynamicFormsView),
+  { ssr: false, loading: () => <TabLoadingFallback /> }
+);
+const ReportsView = dynamic(
+  () => import('@/components/reports/ReportsView').then((m) => m.ReportsView),
+  { ssr: false, loading: () => <TabLoadingFallback /> }
+);
+const WebIntegrationManagementView = dynamic(
+  () => import('@/components/web-integrations/WebIntegrationManagementView').then((m) => m.WebIntegrationManagementView),
+  { ssr: false, loading: () => <TabLoadingFallback /> }
+);
+const EmbeddedWebView = dynamic(
+  () => import('@/components/web-integrations/EmbeddedWebView').then((m) => m.EmbeddedWebView),
+  { ssr: false, loading: () => <TabLoadingFallback /> }
+);
+const PluginsView = dynamic(
+  () => import('@/components/plugins/PluginsView').then((m) => m.PluginsView),
+  { ssr: false, loading: () => <TabLoadingFallback /> }
+);
+const UserManagementView = dynamic(
+  () => import('@/components/users/UserManagementView').then((m) => m.UserManagementView),
+  { ssr: false, loading: () => <TabLoadingFallback /> }
+);
+const SettingsView = dynamic(
+  () => import('@/components/settings/SettingsView').then((m) => m.SettingsView),
+  { ssr: false, loading: () => <TabLoadingFallback /> }
+);
+const DeploymentGuideView = dynamic(
+  () => import('@/components/guide/DeploymentGuideView').then((m) => m.DeploymentGuideView),
+  { ssr: false, loading: () => <TabLoadingFallback /> }
+);
+
 function PortalAppContent() {
   const { currentUser, isLoading, hasPermission, reloadCurrentUser } = useAuth();
   const [currentTab, setCurrentTab] = useState<string>('dashboard');
@@ -56,6 +135,12 @@ function PortalAppContent() {
   const [gasScanFromUrl, setGasScanFromUrl] = useState(false);
   const [gasStationFromUrl, setGasStationFromUrl] = useState<string | undefined>(undefined);
   const [showSlowBootActions, setShowSlowBootActions] = useState(false);
+
+  React.useEffect(() => {
+    try {
+      (window as unknown as { __LK_BOOTED__?: boolean }).__LK_BOOTED__ = true;
+    } catch {}
+  }, []);
 
   React.useEffect(() => {
     if (!isLoading) {
@@ -130,7 +215,10 @@ function PortalAppContent() {
   // Loading state
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-slate-900 flex flex-col items-center justify-center text-white px-4 text-center">
+      <div
+        id="lk-boot-screen"
+        className="min-h-screen bg-slate-900 flex flex-col items-center justify-center text-white px-4 text-center"
+      >
         <div className="w-10 h-10 border-3 border-blue-500/30 border-t-blue-500 rounded-full animate-spin mb-4" />
         <p className="text-xs uppercase tracking-widest text-slate-400 font-bold">
           Đang khởi động Cổng Thông Tin Long Khải...

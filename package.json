@@ -2,6 +2,13 @@
   "name": "longkhai-portal",
   "version": "0.1.0",
   "private": true,
+  "browserslist": [
+    "ios_saf >= 13.4",
+    "safari >= 13.1",
+    "chrome >= 87",
+    "edge >= 88",
+    "firefox >= 78"
+  ],
   "scripts": {
     "dev": "next dev",
     "build": "next build",
