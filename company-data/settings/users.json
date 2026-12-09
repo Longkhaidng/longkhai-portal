@@ -142,7 +142,7 @@
   {
     "id": "2265",
     "name": "Trần Lê Hữu Lực",
-    "department": "Bộ Phận CNTT",
+    "department": "Phòng HCNS",
     "position": "Quản trị viên CNTT (Admin)",
     "role": "admin",
     "email": "it@longkhai.com.vn",
@@ -173,7 +173,7 @@
     "isActive": true,
     "password": "123321",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-26T06:06:27.670Z"
+    "updatedAt": "2026-12-09T08:57:17.317Z"
   },
   {
     "id": "101",
