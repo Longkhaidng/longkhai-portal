@@ -10,6 +10,8 @@ import {
   PCCCInspection,
   PCCC_CATEGORIES,
   formatPCCCDate,
+  extractPCCCArea,
+  buildPCCCAreaList,
 } from '@/types/pccc';
 import { PCCCInspectionModal } from './PCCCInspectionModal';
 import { PCCCQrScannerModal } from './PCCCQrScannerModal';
@@ -63,6 +65,7 @@ export function PCCCInspectionView() {
 
   // Filters for Dashboard/Devices
   const [categoryFilter, setCategoryFilter] = useState<string>('all');
+  const [areaFilter, setAreaFilter] = useState<string>('all');
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [searchTerm, setSearchTerm] = useState('');
   const [dashboardRightTab, setDashboardRightTab] = useState<'inspections' | 'areas'>('inspections');
@@ -195,38 +198,19 @@ export function PCCCInspectionView() {
     return inspections.slice(0, 5);
   }, [inspections]);
 
-  // Area distribution breakdown
+  // Area list & distribution breakdown extracted from device location prefixes before "-"
+  const pcccAreas = useMemo(() => buildPCCCAreaList(devices), [devices]);
+  const knownAreaNames = useMemo(() => pcccAreas.map((a) => a.area), [pcccAreas]);
+
   const areaBreakdown = useMemo(() => {
-    const areas: Record<string, number> = {
-      'PX. Hoàn Thiện (PXHT)': 0,
-      'Kho Hàng & Nguyên Liệu': 0,
-      'Văn Phòng Điều Hành': 0,
-      'Nhà Xe & Phụ Trợ': 0,
-      'Phân Xưởng Dệt': 0,
-      'Trạm Bơm & Cổng BV': 0,
-    };
-    devices.forEach((d) => {
-      const loc = (d.location || '').toUpperCase();
-      if (loc.includes('PXHT') || loc.includes('HOÀN THIỆN') || loc.includes('ĐÓNG KIỆN') || loc.includes('ỦI') || loc.includes('KIỂM PHẨM')) {
-        areas['PX. Hoàn Thiện (PXHT)']++;
-      } else if (loc.includes('KHO') || loc.includes('NGUYÊN LIỆU') || loc.includes('PHỤ LIỆU') || loc.includes('THÀNH PHẨM')) {
-        areas['Kho Hàng & Nguyên Liệu']++;
-      } else if (loc.includes('VĂN PHÒNG') || loc.includes('VP') || loc.includes('ĐIỀU HÀNH') || loc.includes('GIÁM ĐỐC') || loc.includes('KẾ TOÁN') || loc.includes('HCNS') || loc.includes('IT')) {
-        areas['Văn Phòng Điều Hành']++;
-      } else if (loc.includes('NHÀ XE') || loc.includes('XE NÂNG') || loc.includes('LÒ HƠI') || loc.includes('NƯỚC THẢI')) {
-        areas['Nhà Xe & Phụ Trợ']++;
-      } else if (loc.includes('DỆT') || loc.includes('MAY') || loc.includes('CẮT') || loc.includes('RẬP')) {
-        areas['Phân Xưởng Dệt']++;
-      } else {
-        areas['Trạm Bơm & Cổng BV']++;
-      }
-    });
-    return Object.entries(areas).map(([name, count]) => ({
-      name,
-      count,
-      percent: totalCount > 0 ? Math.round((count / totalCount) * 100) : 0,
-    }));
-  }, [devices, totalCount]);
+    return [...pcccAreas]
+      .sort((a, b) => b.count - a.count)
+      .map((item) => ({
+        name: item.area,
+        count: item.count,
+        percent: totalCount > 0 ? Math.round((item.count / totalCount) * 100) : 0,
+      }));
+  }, [pcccAreas, totalCount]);
 
   // Smooth scroll to table helper
   const scrollToTable = () => {
@@ -242,6 +226,10 @@ export function PCCCInspectionView() {
   const filteredDevices = useMemo(() => {
     return devices.filter((d) => {
       if (categoryFilter !== 'all' && d.category !== categoryFilter) return false;
+      if (areaFilter !== 'all') {
+        const deviceArea = extractPCCCArea(d.location, knownAreaNames);
+        if (deviceArea.toLowerCase() !== areaFilter.toLowerCase()) return false;
+      }
       if (statusFilter === 'pass' && d.lastInspection?.status !== 'pass') return false;
       if (statusFilter === 'fail' && d.lastInspection?.status !== 'fail') return false;
       if (statusFilter === 'none' && d.lastInspection) return false;
@@ -269,7 +257,7 @@ export function PCCCInspectionView() {
       }
       return true;
     });
-  }, [devices, categoryFilter, statusFilter, searchTerm]);
+  }, [devices, categoryFilter, areaFilter, knownAreaNames, statusFilter, searchTerm]);
 
   // Handle open inspection modal for a specific device
   const handleInspectDevice = (d: PCCCDevice) => {
@@ -314,13 +302,20 @@ export function PCCCInspectionView() {
   // Handle Export Excel
   const handleExportExcel = () => {
     const nowStr = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+    const subtitleParts: string[] = [];
+    if (categoryFilter !== 'all') {
+      subtitleParts.push(`Chủng loại: ${PCCC_CATEGORIES[categoryFilter as PCCCCategory]?.name || categoryFilter}`);
+    }
+    if (areaFilter !== 'all') {
+      subtitleParts.push(`Khu vực: ${areaFilter}`);
+    }
     exportPCCCReportToExcel({
       devices: filteredDevices,
       inspections,
       subtitle:
-        categoryFilter !== 'all'
-          ? `Chủng loại: ${PCCC_CATEGORIES[categoryFilter as PCCCCategory]?.name || categoryFilter}`
-          : 'Tất cả 111 thiết bị PCCC',
+        subtitleParts.length > 0
+          ? subtitleParts.join(' • ')
+          : `Tất cả ${devices.length} thiết bị PCCC`,
       docCode: 'BC-LK-PCCC/2026',
       fileName: `LONGKHAI_Bao_Cao_PCCC_${nowStr}`,
     });
@@ -909,6 +904,19 @@ export function PCCCInspectionView() {
               <option value="tu_voi_vach">Tủ Vách Tường ({countByCategory.tu_voi_vach})</option>
               <option value="tram_bom">Trạm Bơm ({countByCategory.tram_bom})</option>
               <option value="tu_trung_tam">Tủ Trung Tâm ({countByCategory.tu_trung_tam})</option>
+            </select>
+
+            <select
+              value={areaFilter}
+              onChange={(e) => setAreaFilter(e.target.value)}
+              className="px-2.5 py-1 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg font-medium"
+            >
+              <option value="all">Tất cả khu vực ({pcccAreas.length})</option>
+              {pcccAreas.map((item) => (
+                <option key={item.area} value={item.area}>
+                  {item.area} ({item.count})
+                </option>
+              ))}
             </select>
 
             <span className="text-slate-500 text-[11px] font-medium ml-auto">

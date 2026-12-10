@@ -32,7 +32,7 @@ import { LEAVE_TYPE_LABELS } from '@/types/leave';
 import { ISSUE_TYPE_LABELS } from '@/types/attendance';
 import { isMaternityGatePass, getMaternitySubTypeLabel } from '@/types/gatePass';
 import { RepairProposal, REPAIR_STATUS_LABELS, REPAIR_STATUS_BADGES } from '@/types/repair';
-import { PCCCDevice, PCCCInspection, PCCC_CATEGORIES, formatPCCCDate } from '@/types/pccc';
+import { PCCCDevice, PCCCInspection, PCCC_CATEGORIES, formatPCCCDate, extractPCCCArea, buildPCCCAreaList } from '@/types/pccc';
 import { OLD_TO_NEW_PERIODIC_IDS } from '@/lib/periodic-inspection-data';
 import {
   FirstAidInspection,
@@ -395,6 +395,8 @@ export function ReportsView() {
 
   const pcccDevices = useMemo(() => storage.getPCCCDevices(), [pcccVersion]);
   const pcccInspections = useMemo(() => storage.getPCCCInspections(), [pcccVersion]);
+  const pcccAreas = useMemo(() => buildPCCCAreaList(pcccDevices), [pcccDevices]);
+  const pcccKnownAreaNames = useMemo(() => pcccAreas.map((a) => a.area), [pcccAreas]);
 
   const filteredPCCCDevices = useMemo(() => {
     const list = pcccDevices.filter((d) => {
@@ -434,12 +436,10 @@ export function ReportsView() {
       // Category filter for PCCC
       if (pcccCategoryFilter !== 'all' && d.category !== pcccCategoryFilter) return false;
 
-      // Area / Location filter
+      // Area / Location filter (lấy phần chữ trước dấu gạch ngang "-" của cột Vị trí đặt)
       if (departmentFilter !== 'all') {
-        const locUpper = (d.location || '').toUpperCase();
-        const idUpper = (d.id || '').toUpperCase();
-        const depUpper = departmentFilter.toUpperCase();
-        if (!locUpper.includes(depUpper) && !idUpper.startsWith(depUpper)) {
+        const deviceArea = extractPCCCArea(d.location, pcccKnownAreaNames);
+        if (deviceArea.toLowerCase() !== departmentFilter.toLowerCase()) {
           return false;
         }
       }
@@ -484,7 +484,7 @@ export function ReportsView() {
       }
       return a.id.localeCompare(b.id);
     });
-  }, [pcccDevices, pcccInspections, statusFilter, pcccCategoryFilter, departmentFilter, fromDate, toDate, searchTerm, reportType]);
+  }, [pcccDevices, pcccInspections, pcccKnownAreaNames, statusFilter, pcccCategoryFilter, departmentFilter, fromDate, toDate, searchTerm, reportType]);
   const filteredDepartments = useMemo(() => {
     return departments.filter((d) => {
       if (departmentFilter !== 'all' && d.name !== departmentFilter) return false;
@@ -819,7 +819,7 @@ export function ReportsView() {
   const handleExportExcel = () => {
     const nowStr = new Date().toISOString().slice(0, 10).replace(/-/g, '');
     const subtitle =
-      (departmentFilter !== 'all' ? `Phòng ban: ${departmentFilter} • ` : '') +
+      (departmentFilter !== 'all' ? `${reportType === 'pccc' ? 'Khu vực' : 'Phòng ban'}: ${departmentFilter} • ` : '') +
       (fromDate && toDate
         ? `Từ ngày ${formatDate(fromDate)} đến ngày ${formatDate(toDate)}`
         : fromDate
@@ -1428,14 +1428,12 @@ export function ReportsView() {
               >
                 {reportType === 'pccc' ? (
                   <>
-                    <option value="all">Tất cả khu vực</option>
-                    <option value="PXHT">PX Hoàn Thiện (PXHT)</option>
-                    <option value="KHO">Khu Vực Kho (KHO)</option>
-                    <option value="VP">Văn Phòng Điều Hành (VP)</option>
-                    <option value="D">Phân Xưởng Dệt (D)</option>
-                    <option value="BV">Bảo Vệ Cổng Chính (BV)</option>
-                    <option value="NX">Nhà Xe / Khu Phụ Trợ</option>
-                    <option value="TRAMBOM">Trạm Bơm Chữa Cháy</option>
+                    <option value="all">Tất cả khu vực ({pcccAreas.length})</option>
+                    {pcccAreas.map((item) => (
+                      <option key={item.area} value={item.area}>
+                        {item.area} ({item.count})
+                      </option>
+                    ))}
                   </>
                 ) : (
                   <>
@@ -1729,7 +1727,7 @@ export function ReportsView() {
               : 'CƠ CẤU PHÒNG BAN'}
           </h2>
           <p className="text-xs text-slate-500 mt-0.5">
-            {departmentFilter !== 'all' ? `Phòng ban: ${departmentFilter} • ` : ''}
+            {departmentFilter !== 'all' ? `${reportType === 'pccc' ? 'Khu vực' : 'Phòng ban'}: ${departmentFilter} • ` : ''}
             {fromDate && toDate
               ? fromDate === toDate
                 ? `Ngày ${formatDate(fromDate)}`

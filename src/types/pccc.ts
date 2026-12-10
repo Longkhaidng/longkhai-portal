@@ -289,3 +289,71 @@ export function inferPCCCCategory(
 
   return 'binh_bot';
 }
+
+/**
+ * Trích xuất tên khu vực từ cột "Vị trí đặt" bằng cách lấy phần chữ đứng trước dấu gạch ngang ("-").
+ * Nếu không có dấu gạch ngang, ưu tiên khớp tiền tố khu vực đã biết (ví dụ "VP Cạnh cửa..." -> "VP"),
+ * hoặc giữ nguyên chuỗi vị trí làm một khu vực riêng.
+ */
+export function extractPCCCArea(location?: string, knownAreas?: string[]): string {
+  const cleaned = (location || '').replace(/\s+/g, ' ').trim();
+  if (!cleaned) return 'Khác';
+
+  const dashMatch = cleaned.match(/^(.+?)\s*[-–—]\s*/);
+  if (dashMatch && dashMatch[1].trim()) {
+    return dashMatch[1].trim();
+  }
+
+  if (knownAreas && knownAreas.length > 0) {
+    const sorted = [...knownAreas]
+      .filter((a) => a && a.trim())
+      .sort((a, b) => b.length - a.length);
+    const cleanedLower = cleaned.toLowerCase();
+    for (const area of sorted) {
+      const areaLower = area.trim().toLowerCase();
+      if (cleanedLower === areaLower || cleanedLower.startsWith(`${areaLower} `)) {
+        return area.trim();
+      }
+    }
+  }
+
+  return cleaned;
+}
+
+/**
+ * Tạo danh sách tất cả khu vực từ danh sách thiết bị PCCC, gom nhóm không phân biệt hoa thường
+ * và giữ tên hiển thị chuẩn hóa, sắp xếp theo bảng chữ cái tiếng Việt.
+ */
+export function buildPCCCAreaList(devices: PCCCDevice[]): { area: string; count: number }[] {
+  const dashAreaMap = new Map<string, string>();
+  for (const d of devices) {
+    const cleaned = (d.location || '').replace(/\s+/g, ' ').trim();
+    const dashMatch = cleaned.match(/^(.+?)\s*[-–—]\s*/);
+    if (dashMatch && dashMatch[1].trim()) {
+      const prefix = dashMatch[1].trim();
+      const key = prefix.toLowerCase();
+      if (!dashAreaMap.has(key)) {
+        dashAreaMap.set(key, prefix);
+      }
+    }
+  }
+
+  const knownDashAreas = Array.from(dashAreaMap.values());
+  const areaCountMap = new Map<string, { area: string; count: number }>();
+
+  for (const d of devices) {
+    const rawArea = extractPCCCArea(d.location, knownDashAreas);
+    const key = rawArea.toLowerCase();
+    const displayArea = dashAreaMap.get(key) || rawArea;
+    const existing = areaCountMap.get(key);
+    if (existing) {
+      existing.count += 1;
+    } else {
+      areaCountMap.set(key, { area: displayArea, count: 1 });
+    }
+  }
+
+  return Array.from(areaCountMap.values()).sort((a, b) =>
+    a.area.localeCompare(b.area, 'vi', { sensitivity: 'base' })
+  );
+}
