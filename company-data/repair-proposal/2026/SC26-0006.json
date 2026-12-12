@@ -5,7 +5,7 @@
   "department": "Phòng HCNS",
   "location": "Tầng 1 phòng kiểm hàng",
   "issueDescription": "Cái rèm cửa  bị hỏng phòng linh hay kiểm hàng",
-  "status": "pending_confirmation",
+  "status": "completed",
   "steps": [
     {
       "step": 1,
@@ -46,12 +46,14 @@
       "roleRequired": "creator",
       "approverId": "1002",
       "approverName": "Trần Thị Kim Loan",
-      "status": "pending"
+      "status": "completed",
+      "updatedAt": "2026-12-12T09:08:30.734Z",
+      "comment": "Thiết bị hoạt động bình thường, xác nhận hoàn tất"
     }
   ],
   "currentStepIndex": 3,
   "createdAt": "2026-12-02T01:12:55.660Z",
-  "updatedAt": "2026-12-03T04:10:09.081Z",
+  "updatedAt": "2026-12-12T09:08:30.734Z",
   "emailRelayUrl": "https://script.google.com/macros/s/AKfycbwae17eQ6M6fj6SG3o_n3z8AdDCIdt4Ki_pqkjt4XkccWpMtb6OHSmjvvtyzPbU3_bOLQ/exec",
   "emailConfig": {
     "googleScriptUrl": "https://script.google.com/macros/s/AKfycbwae17eQ6M6fj6SG3o_n3z8AdDCIdt4Ki_pqkjt4XkccWpMtb6OHSmjvvtyzPbU3_bOLQ/exec",
@@ -65,5 +67,7 @@
   "maintenanceStaffId": "2409",
   "maintenanceStaffName": "Trịnh Anh Tài",
   "maintenanceCompletedAt": "2026-12-03T04:10:09.081Z",
-  "maintenanceNotes": "Đã hoàn tất sửa chữa"
+  "maintenanceNotes": "Đã hoàn tất sửa chữa",
+  "creatorConfirmedAt": "2026-12-12T09:08:30.734Z",
+  "creatorFeedback": ""
 }
