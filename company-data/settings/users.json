@@ -1,5 +1,24 @@
 [
   {
+    "id": "106",
+    "name": "Nguyễn Đề",
+    "department": "Đội Bảo Vệ & An Ninh",
+    "position": "Bảo vệ",
+    "role": "security",
+    "permissions": [
+      "dashboard",
+      "announcements",
+      "food_registration",
+      "gate_pass",
+      "attendance"
+    ],
+    "allowedWebIntegrations": [],
+    "isActive": true,
+    "password": "106",
+    "createdAt": "2026-12-17T02:00:33.923Z",
+    "updatedAt": "2026-12-17T02:00:33.923Z"
+  },
+  {
     "id": "2876",
     "name": "Nguyễn Thị Huyền Trang",
     "department": "Phân xưởng hoàn thành",
