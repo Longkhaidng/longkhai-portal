@@ -5,7 +5,7 @@
   "department": "Phòng HCNS",
   "location": "Phòng ăn khách",
   "issueDescription": "Bình nóng lạnh hỏng vòi nóng",
-  "status": "pending_confirmation",
+  "status": "completed",
   "steps": [
     {
       "step": 1,
@@ -46,12 +46,14 @@
       "roleRequired": "creator",
       "approverId": "1002",
       "approverName": "Trần Thị Kim Loan",
-      "status": "pending"
+      "status": "completed",
+      "updatedAt": "2026-12-21T06:12:27.975Z",
+      "comment": "Thiết bị hoạt động bình thường, xác nhận hoàn tất"
     }
   ],
   "currentStepIndex": 3,
   "createdAt": "2026-11-30T09:24:12.718Z",
-  "updatedAt": "2026-12-17T02:48:27.266Z",
+  "updatedAt": "2026-12-21T06:12:27.975Z",
   "emailRelayUrl": "https://script.google.com/macros/s/AKfycbwae17eQ6M6fj6SG3o_n3z8AdDCIdt4Ki_pqkjt4XkccWpMtb6OHSmjvvtyzPbU3_bOLQ/exec",
   "emailConfig": {
     "googleScriptUrl": "https://script.google.com/macros/s/AKfycbwae17eQ6M6fj6SG3o_n3z8AdDCIdt4Ki_pqkjt4XkccWpMtb6OHSmjvvtyzPbU3_bOLQ/exec",
@@ -65,5 +67,7 @@
   "maintenanceStaffId": "2409",
   "maintenanceStaffName": "Trịnh Anh Tài",
   "maintenanceCompletedAt": "2026-12-17T02:48:27.266Z",
-  "maintenanceNotes": "Đã hoàn tất sửa chữa"
+  "maintenanceNotes": "Đã hoàn tất sửa chữa",
+  "creatorConfirmedAt": "2026-12-21T06:12:27.975Z",
+  "creatorFeedback": ""
 }
