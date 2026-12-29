@@ -18,7 +18,11 @@ import {
   DocumentScope,
 } from '@/lib/permissions';
 import { generateDocId, formatDateTime, formatDate } from '@/lib/utils';
-import { dispatchApprovalEmail, dispatchMaintenanceNotificationEmail } from '@/lib/email';
+import {
+  dispatchApprovalEmail,
+  dispatchMaintenanceNotificationEmail,
+  resolveRepairManager,
+} from '@/lib/email';
 import { ToastContainer, useToast } from '@/components/common/Toast';
 import {
   Wrench,
@@ -185,17 +189,11 @@ export function RepairProposalView() {
       const newId = generateDocId('SC', allProposals);
       const now = new Date().toISOString();
 
-      // Find department head for email
-      const deptUsers = allUsers.filter(
-        (u) => u.department && u.department.toLowerCase() === department.toLowerCase()
+      // Resolve department head reliably using fresh storage users & departments
+      const { managerId, managerName, managerEmail } = resolveRepairManager(
+        currentUser,
+        department.trim()
       );
-      const managerUser =
-        deptUsers.find((u) => u.role === 'manager' && u.email) ||
-        allUsers.find((u) => u.id === currentUser.departmentHeadId && u.email) ||
-        allUsers.find((u) => u.role === 'admin' && u.email);
-
-      const managerEmail = currentUser.departmentHeadEmail || managerUser?.email || '';
-      const managerName = managerUser?.name || 'Trưởng bộ phận';
 
       // 4 Workflow Steps matching the exact requirement
       const steps: RepairStep[] = [
@@ -214,7 +212,7 @@ export function RepairProposalView() {
           title: 'Trưởng bộ phận duyệt',
           subTitle: 'qua email',
           roleRequired: 'manager',
-          approverId: managerUser?.id,
+          approverId: managerId,
           approverName: managerName,
           approverEmail: managerEmail,
           status: 'pending',
@@ -260,9 +258,9 @@ export function RepairProposalView() {
       storage.saveRepairProposal(newProposal, { id: currentUser.id, name: currentUser.name });
       setProposals(storage.getRepairProposals());
 
-      // Dispatch Approval Email to Manager
+      // Await Approval Email dispatch to Manager and report real result
       if (managerEmail) {
-        dispatchApprovalEmail({
+        const emailRes = await dispatchApprovalEmail({
           toEmail: managerEmail,
           managerName: managerName,
           type: 'repair',
@@ -280,14 +278,36 @@ export function RepairProposalView() {
               { label: 'Thời gian gửi', value: formatDateTime(now) },
             ],
           },
-        }).catch((err) => console.warn('Email dispatch error:', err));
-      }
+        });
 
-      showToast({
-        type: 'success',
-        title: 'Gửi đề xuất thành công',
-        message: `Phiếu đề xuất ${newId} đã được tạo và chuyển tới Trưởng bộ phận duyệt qua email.`,
-      });
+        if (emailRes.success) {
+          showToast({
+            type: 'success',
+            title: 'Gửi đề xuất thành công',
+            message: `Phiếu đề xuất ${newId} đã được tạo và gửi email phê duyệt tới ${managerName} (${managerEmail}).`,
+          });
+        } else {
+          showToast({
+            type: 'warning',
+            title: `Đã lưu phiếu ${newId} nhưng chưa gửi được email`,
+            message: emailRes.message || 'Không thể gửi email tự động.',
+            action: emailRes.mailtoUrl
+              ? {
+                  label: 'Mở Outlook gửi ngay',
+                  onClick: () => {
+                    window.location.href = emailRes.mailtoUrl!;
+                  },
+                }
+              : undefined,
+          });
+        }
+      } else {
+        showToast({
+          type: 'warning',
+          title: `Đã lưu phiếu ${newId}`,
+          message: 'Không tìm thấy email Trưởng bộ phận để gửi thông báo tự động.',
+        });
+      }
 
       // Reset form
       setLocation('');

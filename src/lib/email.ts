@@ -85,6 +85,12 @@ export function renderAttachmentsEmailHtml(
 
   if (imageAttachments.length === 0 && pdfAttachments.length === 0) return '';
 
+  // Enforce both per-image limit (<= 45KB) and total cumulative base64 budget (<= 60KB)
+  // so multi-photo emails never exceed Google Apps Script's htmlBody size limit.
+  const MAX_SINGLE_IMG_LEN = 45000;
+  const MAX_TOTAL_IMG_LEN = 60000;
+  let remainingImgBudget = MAX_TOTAL_IMG_LEN;
+
   return `
     <!-- Attached Files Section -->
     <table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-bottom: 24px; border: 1px solid #e2e8f0; border-radius: 12px; background-color: #f8fafc; overflow: hidden;">
@@ -107,14 +113,18 @@ export function renderAttachmentsEmailHtml(
           ${imageAttachments
             .map(
               (img, idx) => {
-                // Safeguard: Google Apps Script Relay has a strict ~180-200KB htmlBody limit.
-                // Prefer compressed thumbnail (< 50KB), or small data URL (< 70KB).
-                const previewSrc =
-                  img.thumbnail && img.thumbnail.length < 80000
+                const candidateSrc =
+                  img.thumbnail && img.thumbnail.length <= MAX_SINGLE_IMG_LEN
                     ? img.thumbnail
-                    : img.data && img.data.length < 80000
+                    : img.data && img.data.length <= MAX_SINGLE_IMG_LEN
                     ? img.data
                     : null;
+
+                let previewSrc: string | null = null;
+                if (candidateSrc && candidateSrc.length <= remainingImgBudget) {
+                  previewSrc = candidateSrc;
+                  remainingImgBudget -= candidateSrc.length;
+                }
 
                 return `
             <div style="margin-bottom: ${
@@ -419,41 +429,170 @@ export interface DispatchEmailResult {
 }
 
 /**
+ * Resolve Department Head / Approver reliably for a repair proposal.
+ * Always reads fresh users and departments from storage and avoids routing to the submitter.
+ */
+export function resolveRepairManager(
+  submitter: {
+    id: string;
+    department?: string;
+    departmentHeadId?: string;
+    departmentHeadEmail?: string;
+  },
+  departmentName?: string
+): { managerId?: string; managerName: string; managerEmail: string } {
+  const freshUsers = storage.getUsers();
+  const freshDepartments = storage.getDepartments();
+  const submitterIdLower = (submitter.id || '').trim().toLowerCase();
+
+  const freshSubmitter = freshUsers.find(
+    (u) => u.id.trim().toLowerCase() === submitterIdLower
+  );
+  const userDept = (
+    freshSubmitter?.department ||
+    departmentName ||
+    submitter.department ||
+    'Chung'
+  ).trim();
+  const userDeptLower = userDept.toLowerCase();
+
+  // Priority 1: Explicit departmentHeadId on fresh user (or passed submitter)
+  const explicitHeadId = (
+    freshSubmitter?.departmentHeadId ||
+    submitter.departmentHeadId ||
+    ''
+  ).trim();
+  let managerUser = explicitHeadId
+    ? freshUsers.find((u) => u.id.trim().toLowerCase() === explicitHeadId.toLowerCase())
+    : undefined;
+
+  // Priority 2: Department's configured managerId
+  if (!managerUser) {
+    const dept = freshDepartments.find(
+      (d) => d.name.trim().toLowerCase() === userDeptLower
+    );
+    if (dept?.managerId) {
+      managerUser = freshUsers.find(
+        (u) => u.id.trim().toLowerCase() === dept.managerId!.trim().toLowerCase()
+      );
+    }
+  }
+
+  // Priority 3: Same-department active manager (never the submitter himself)
+  if (!managerUser) {
+    managerUser = freshUsers.find(
+      (u) =>
+        u.role === 'manager' &&
+        u.isActive !== false &&
+        u.id.trim().toLowerCase() !== submitterIdLower &&
+        (u.department || '').trim().toLowerCase() === userDeptLower
+    );
+  }
+
+  // Priority 4: For HR / IT departments, default to HR Head (1867 - Trương Anh Như Quỳnh)
+  if (!managerUser && isHROrITDepartment(userDept)) {
+    managerUser = freshUsers.find((u) => u.id === '1867' || isHRHead(u));
+  }
+
+  // Resolve email (strictly trimmed & lowercased)
+  const explicitEmail = (
+    freshSubmitter?.departmentHeadEmail ||
+    submitter.departmentHeadEmail ||
+    ''
+  )
+    .trim()
+    .toLowerCase();
+  const userEmail = (managerUser?.email || '').trim().toLowerCase();
+
+  let managerEmail = '';
+  if (explicitEmail.includes('@')) {
+    managerEmail = explicitEmail;
+  } else if (userEmail.includes('@')) {
+    managerEmail = userEmail;
+  } else if (managerUser?.id === '1867' || isHROrITDepartment(userDept)) {
+    managerEmail = 'quynh.truong@longkhai.com.vn';
+  }
+
+  const managerId =
+    managerUser?.id ||
+    (managerEmail === 'quynh.truong@longkhai.com.vn' ? '1867' : undefined);
+  const managerName =
+    managerUser?.name ||
+    (managerEmail === 'quynh.truong@longkhai.com.vn'
+      ? 'Trương Anh Như Quỳnh'
+      : 'Trưởng bộ phận');
+
+  return { managerId, managerName, managerEmail };
+}
+
+/**
  * Dispatch email via Next.js API route /api/send-email
  */
 export async function dispatchApprovalEmail(payload: SendEmailPayload): Promise<DispatchEmailResult> {
   const config = storage.getEmailConfig();
   const origin = typeof window !== 'undefined' ? window.location.origin : '';
   const baseUrl = config.portalBaseUrl || origin || 'https://longkhai-portal.vercel.app';
+  const cleanToEmail = (payload.toEmail || '').trim().toLowerCase();
+  const normalizedPayload: SendEmailPayload = {
+    ...payload,
+    toEmail: cleanToEmail,
+  };
 
-  const { subject, html, text, approveUrl, rejectUrl } = generateApprovalEmailHtml(payload, baseUrl);
-  const mailtoUrl = generateMailtoUrl(payload, baseUrl);
+  const { subject, html, text, approveUrl, rejectUrl } = generateApprovalEmailHtml(normalizedPayload, baseUrl);
+  const mailtoUrl = generateMailtoUrl(normalizedPayload, baseUrl);
+
+  if (!cleanToEmail || !cleanToEmail.includes('@')) {
+    return {
+      success: false,
+      notConfigured: false,
+      message: 'Thiếu hoặc sai định dạng địa chỉ email người nhận.',
+      approveUrl,
+      rejectUrl,
+      mailtoUrl,
+      toEmail: cleanToEmail,
+    };
+  }
 
   try {
     const res = await fetch('/api/send-email', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        toEmail: payload.toEmail,
+        toEmail: cleanToEmail,
         subject,
         html,
         text,
-        type: payload.type,
-        docId: payload.docId,
-        employeeName: payload.employeeName,
+        type: normalizedPayload.type,
+        docId: normalizedPayload.docId,
+        employeeName: normalizedPayload.employeeName,
         emailConfig: config,
       }),
     });
 
-    const data = await res.json();
+    let data: any = null;
+    try {
+      data = await res.json();
+    } catch {
+      return {
+        success: false,
+        notConfigured: false,
+        message: `Máy chủ gửi email trả về phản hồi không hợp lệ (HTTP ${res.status}).`,
+        approveUrl,
+        rejectUrl,
+        mailtoUrl,
+        toEmail: cleanToEmail,
+      };
+    }
+
+    const ok = res.ok && data?.success === true;
     return {
-      success: data.success === true,
-      notConfigured: data.notConfigured,
-      message: data.message || (data.success ? 'Đã gửi email thành công' : 'Không thể gửi email'),
+      success: ok,
+      notConfigured: data?.notConfigured,
+      message: data?.message || (ok ? 'Đã gửi email thành công' : `Không thể gửi email (HTTP ${res.status})`),
       approveUrl,
       rejectUrl,
       mailtoUrl,
-      toEmail: payload.toEmail,
+      toEmail: cleanToEmail,
     };
   } catch (err: any) {
     console.error('Lỗi dispatch email:', err);
@@ -464,7 +603,7 @@ export async function dispatchApprovalEmail(payload: SendEmailPayload): Promise<
       approveUrl,
       rejectUrl,
       mailtoUrl,
-      toEmail: payload.toEmail,
+      toEmail: cleanToEmail,
     };
   }
 }

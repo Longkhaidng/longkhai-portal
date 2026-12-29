@@ -599,7 +599,21 @@ class StorageService {
     } else {
       proposals[existingIndex] = proposal;
     }
-    localStorage.setItem(STORAGE_KEYS.REPAIR_PROPOSALS, JSON.stringify(proposals));
+    if (!this.safeSetItem(STORAGE_KEYS.REPAIR_PROPOSALS, JSON.stringify(proposals))) {
+      // Strip large base64 attachment data (> 50KB) from older proposals to free localStorage quota
+      const compacted = proposals.map((p) => {
+        if (p.id === proposal.id || !Array.isArray(p.attachments) || p.attachments.length === 0) {
+          return p;
+        }
+        return {
+          ...p,
+          attachments: p.attachments.map((att) =>
+            att.data && att.data.length > 50000 ? { ...att, data: '' } : att
+          ),
+        };
+      });
+      this.safeSetItem(STORAGE_KEYS.REPAIR_PROPOSALS, JSON.stringify(compacted));
+    }
 
     this.addAuditLog(
       isNew ? 'create' : 'update',
@@ -622,7 +636,7 @@ class StorageService {
   deleteRepairProposal(id: string): void {
     if (!this.isClient()) return;
     const proposals = this.getRepairProposals().filter((p) => p.id !== id);
-    localStorage.setItem(STORAGE_KEYS.REPAIR_PROPOSALS, JSON.stringify(proposals));
+    this.safeSetItem(STORAGE_KEYS.REPAIR_PROPOSALS, JSON.stringify(proposals));
   }
 
   // --- STATIONERY ITEMS CATALOG (DANH MỤC VĂN PHÒNG PHẨM) ---

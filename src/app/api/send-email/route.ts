@@ -62,6 +62,69 @@ function resolveServerEmailConfig(clientConfig?: EmailConfig): EmailConfig {
   return resolved;
 }
 
+function stripInlineDataImages(rawHtml: string): string {
+  return (rawHtml || '').replace(
+    /src="data:image\/[^"]+"/gi,
+    'src="" alt="(Hình ảnh đính kèm - vui lòng xem trên Cổng Portal)"'
+  );
+}
+
+async function sendViaGoogleScript(
+  url: string,
+  payload: { toEmail: string; subject: string; html: string; text: string; senderName: string }
+): Promise<{ success: boolean; message: string }> {
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 15000);
+  try {
+    const scriptRes = await fetch(url.trim(), {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'text/plain;charset=utf-8',
+      },
+      body: JSON.stringify(payload),
+      redirect: 'follow',
+      signal: controller.signal,
+    });
+
+    const scriptText = await scriptRes.text();
+    let scriptData: any = null;
+    try {
+      scriptData = JSON.parse(scriptText);
+    } catch {}
+
+    if (scriptData) {
+      if (scriptRes.ok && scriptData.success !== false) {
+        return {
+          success: true,
+          message:
+            scriptData.message ||
+            `Đã chuyển tiếp và gửi email thành công tới ${payload.toEmail} qua Google Apps Script Relay!`,
+        };
+      }
+      throw new Error(scriptData.message || `Google Apps Script trả về lỗi (HTTP ${scriptRes.status})`);
+    }
+
+    const looksLikeErrorPage =
+      !scriptRes.ok ||
+      /(<!doctype|<html|Exception:|Service invoked too many times|Authorization is required|TypeError:|SyntaxError:)/i.test(
+        scriptText
+      );
+    if (looksLikeErrorPage) {
+      const snippet = scriptText.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 180);
+      throw new Error(
+        `Google Apps Script trả về phản hồi lỗi (HTTP ${scriptRes.status})${snippet ? `: ${snippet}` : ''}`
+      );
+    }
+
+    return {
+      success: true,
+      message: `Đã chuyển tiếp và gửi email thành công tới ${payload.toEmail} qua Google Apps Script Relay!`,
+    };
+  } finally {
+    clearTimeout(timeoutId);
+  }
+}
+
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
@@ -76,9 +139,10 @@ export async function POST(req: NextRequest) {
       emailConfig?: EmailConfig;
     };
 
-    if (!toEmail || !toEmail.trim()) {
+    const cleanToEmail = (toEmail || '').trim().toLowerCase();
+    if (!cleanToEmail || !cleanToEmail.includes('@')) {
       return NextResponse.json(
-        { success: false, message: 'Thiếu địa chỉ email người nhận (Trưởng bộ phận)' },
+        { success: false, message: 'Thiếu hoặc sai địa chỉ email người nhận (Trưởng bộ phận)' },
         { status: 400 }
       );
     }
@@ -97,14 +161,11 @@ export async function POST(req: NextRequest) {
     const senderName = activeConfig.senderName || 'Cổng Thông Tin Long Khải';
     const senderEmail = activeConfig.senderEmail || user || 'no-reply@longkhai.vn';
 
-    // Google Apps Script Relay has a strict 200KB limit on htmlBody.
-    // If html exceeds 175,000 characters, sanitize any giant base64 data URLs to prevent Google Script from rejecting
+    // Google Apps Script Relay has strict payload/htmlBody limits.
+    // Strip inline data:image URLs if HTML exceeds 150,000 chars.
     let safeHtml = html || '';
-    if (safeHtml.length > 175000) {
-      safeHtml = safeHtml.replace(
-        /src="data:image\/[^;]+;base64,[^"]{70000,}"/g,
-        'src="" alt="(Ảnh đính kèm dung lượng lớn - vui lòng mở xem trên Cổng Portal)"'
-      );
+    if (safeHtml.length > 150000) {
+      safeHtml = stripInlineDataImages(safeHtml);
     }
 
     // 1. If Google Apps Script Relay is provided (Phương án 1 - Khuyên dùng)
@@ -112,38 +173,40 @@ export async function POST(req: NextRequest) {
       activeConfig.googleScriptUrl || process.env.GOOGLE_SCRIPT_URL || DEFAULT_GOOGLE_SCRIPT_URL;
     if (googleScriptUrl && googleScriptUrl.trim()) {
       try {
-        const scriptRes = await fetch(googleScriptUrl.trim(), {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'text/plain;charset=utf-8',
-          },
-          body: JSON.stringify({
-            toEmail,
-            subject,
-            html: safeHtml,
-            text: text || '',
-            senderName,
-          }),
-          redirect: 'follow',
+        const result = await sendViaGoogleScript(googleScriptUrl, {
+          toEmail: cleanToEmail,
+          subject,
+          html: safeHtml,
+          text: text || '',
+          senderName,
         });
-
-        const scriptText = await scriptRes.text();
-        let scriptData: any = null;
-        try {
-          scriptData = JSON.parse(scriptText);
-        } catch {}
-
-        if (scriptRes.ok && (!scriptData || scriptData.success !== false)) {
-          return NextResponse.json({
-            success: true,
-            message: scriptData?.message || `Đã chuyển tiếp và gửi email thành công tới ${toEmail} qua Google Apps Script Relay!`,
-          });
-        } else if (scriptData?.message) {
-          throw new Error(scriptData.message);
+        return NextResponse.json(result);
+      } catch (firstErr: any) {
+        // Automatic retry once without inline data:image base64 if the email contained embedded images
+        if (/src="data:image\//i.test(safeHtml)) {
+          console.warn('Gửi GAS kèm ảnh thất bại, đang thử gửi lại không kèm ảnh base64:', firstErr?.message);
+          try {
+            const strippedHtml = stripInlineDataImages(safeHtml);
+            const retryResult = await sendViaGoogleScript(googleScriptUrl, {
+              toEmail: cleanToEmail,
+              subject,
+              html: strippedHtml,
+              text: text || '',
+              senderName,
+            });
+            return NextResponse.json({
+              ...retryResult,
+              message: `Đã gửi email tới ${cleanToEmail} (không nhúng ảnh trực tiếp để đảm bảo gửi thành công — vui lòng mở ảnh trên Portal).`,
+            });
+          } catch (retryErr: any) {
+            console.error('Lỗi gửi lại qua Google Script (đã bỏ ảnh):', retryErr);
+            throw new Error(
+              `Lỗi kết nối Google Apps Script Relay: ${retryErr?.message || firstErr?.message || 'Không thể gửi'}`
+            );
+          }
         }
-      } catch (scriptErr: any) {
-        console.error('Lỗi gửi qua Google Script:', scriptErr);
-        throw new Error(`Lỗi kết nối Google Apps Script Relay: ${scriptErr.message || 'Không thể gửi'}`);
+        console.error('Lỗi gửi qua Google Script:', firstErr);
+        throw new Error(`Lỗi kết nối Google Apps Script Relay: ${firstErr?.message || 'Không thể gửi'}`);
       }
     }
 
@@ -166,7 +229,7 @@ export async function POST(req: NextRequest) {
 
       const info = await transporter.sendMail({
         from: `"${senderName}" <${senderEmail}>`,
-        to: toEmail,
+        to: cleanToEmail,
         subject,
         text: text || '',
         html,
@@ -174,7 +237,7 @@ export async function POST(req: NextRequest) {
 
       return NextResponse.json({
         success: true,
-        message: `Đã gửi email thông báo phê duyệt thành công tới ${toEmail} (MessageId: ${info.messageId})`,
+        message: `Đã gửi email thông báo phê duyệt thành công tới ${cleanToEmail} (MessageId: ${info.messageId})`,
       });
     }
 
@@ -193,7 +256,7 @@ export async function POST(req: NextRequest) {
         },
         body: JSON.stringify({
           from: fromAddress,
-          to: [toEmail],
+          to: [cleanToEmail],
           subject,
           text: text || '',
           html,
@@ -207,13 +270,13 @@ export async function POST(req: NextRequest) {
 
       return NextResponse.json({
         success: true,
-        message: `Đã gửi email thành công tới ${toEmail} qua Resend API`,
+        message: `Đã gửi email thành công tới ${cleanToEmail} qua Resend API`,
       });
     }
 
     // 3. Direct Zero-Config Delivery via Recipient MX Server (e.g. Microsoft 365 Exchange for @longkhai.com.vn)
     try {
-      const domain = toEmail.split('@')[1]?.toLowerCase();
+      const domain = cleanToEmail.split('@')[1]?.toLowerCase();
       let mxHost = '';
       if (domain === 'longkhai.com.vn') {
         mxHost = 'longkhai-com-vn.mail.protection.outlook.com';
@@ -239,19 +302,19 @@ export async function POST(req: NextRequest) {
 
         const info = await directTransporter.sendMail({
           from: `"${senderName}" <no-reply@longkhai.com.vn>`,
-          to: toEmail,
+          to: cleanToEmail,
           subject,
           html,
         });
 
-        console.log(`[DIRECT MX EMAIL SENT] To: ${toEmail} via ${mxHost} (Id: ${info.messageId})`);
+        console.log(`[DIRECT MX EMAIL SENT] To: ${cleanToEmail} via ${mxHost} (Id: ${info.messageId})`);
         return NextResponse.json({
           success: true,
-          message: `Đã tự động gửi email thành công tới ${toEmail}`,
+          message: `Đã tự động gửi email thành công tới ${cleanToEmail}`,
         });
       }
     } catch (mxErr: any) {
-      console.warn(`[DIRECT MX FAILED] To: ${toEmail} - ${mxErr.message}`);
+      console.warn(`[DIRECT MX FAILED] To: ${cleanToEmail} - ${mxErr.message}`);
     }
 
     // 4. If neither SMTP, Resend, nor MX succeeded: notify client accurately

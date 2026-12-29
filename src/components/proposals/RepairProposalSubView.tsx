@@ -27,6 +27,7 @@ import {
   dispatchApprovalEmail,
   dispatchMaintenanceNotificationEmail,
   dispatchBODNotificationEmail,
+  resolveRepairManager,
 } from '@/lib/email';
 import { ToastContainer, useToast } from '@/components/common/Toast';
 import {
@@ -57,6 +58,7 @@ import {
   ExternalLink,
   ImageOff,
   Image as ImageIcon,
+  Mail,
 } from 'lucide-react';
 
 const capitalizeFirstLetter = (text: string) => {
@@ -291,6 +293,7 @@ export function RepairProposalSubView({
   const [rejectionReason, setRejectionReason] = useState('');
   const [maintenanceNotes, setMaintenanceNotes] = useState('');
   const [creatorFeedback, setCreatorFeedback] = useState('');
+  const [isResendingEmail, setIsResendingEmail] = useState(false);
 
   // Storage listener to sync across tabs
   useEffect(() => {
@@ -396,17 +399,8 @@ export function RepairProposalSubView({
       const now = new Date().toISOString();
 
       const userDept = (currentUser?.department || department || 'Chung').trim();
-      // Find department head for email
-      const deptUsers = allUsers.filter(
-        (u) => u.department && u.department.toLowerCase() === userDept.toLowerCase()
-      );
-      const managerUser =
-        deptUsers.find((u) => u.role === 'manager' && u.email) ||
-        allUsers.find((u) => u.id === currentUser.departmentHeadId && u.email) ||
-        allUsers.find((u) => u.role === 'admin' && u.email);
-
-      const managerEmail = currentUser.departmentHeadEmail || managerUser?.email || '';
-      const managerName = managerUser?.name || 'Trưởng bộ phận';
+      // Resolve department head reliably using fresh storage users & departments
+      const { managerId, managerName, managerEmail } = resolveRepairManager(currentUser, userDept);
 
       // 4 Workflow Steps
       const steps: RepairStep[] = [
@@ -425,7 +419,7 @@ export function RepairProposalSubView({
           title: 'Trưởng bộ phận duyệt',
           subTitle: 'qua email',
           roleRequired: 'manager',
-          approverId: managerUser?.id,
+          approverId: managerId,
           approverName: managerName,
           approverEmail: managerEmail,
           status: 'pending',
@@ -472,9 +466,9 @@ export function RepairProposalSubView({
       storage.saveRepairProposal(newProposal, { id: currentUser.id, name: currentUser.name });
       setProposals(storage.getRepairProposals());
 
-      // Dispatch Approval Email to Manager
+      // Await Approval Email dispatch to Manager and report real result
       if (managerEmail) {
-        dispatchApprovalEmail({
+        const emailRes = await dispatchApprovalEmail({
           toEmail: managerEmail,
           managerName: managerName,
           type: 'repair',
@@ -492,14 +486,36 @@ export function RepairProposalSubView({
             ],
             attachments: newProposal.attachments,
           },
-        }).catch((err) => console.warn('Email dispatch error:', err));
-      }
+        });
 
-      showToast({
-        type: 'success',
-        title: 'Gửi đề xuất thành công',
-        message: `Phiếu đề xuất ${newId} đã được tạo và chuyển tới Trưởng bộ phận duyệt qua email.`,
-      });
+        if (emailRes.success) {
+          showToast({
+            type: 'success',
+            title: 'Gửi đề xuất thành công',
+            message: `Phiếu đề xuất ${newId} đã được tạo và gửi email phê duyệt tới ${managerName} (${managerEmail}).`,
+          });
+        } else {
+          showToast({
+            type: 'warning',
+            title: `Đã lưu phiếu ${newId} nhưng chưa gửi được email`,
+            message: `${emailRes.message || 'Không thể gửi email tự động.'} Bạn có thể mở Outlook gửi ngay hoặc bấm "Gửi lại email duyệt" trong chi tiết phiếu.`,
+            action: emailRes.mailtoUrl
+              ? {
+                  label: 'Mở Outlook gửi ngay',
+                  onClick: () => {
+                    window.location.href = emailRes.mailtoUrl!;
+                  },
+                }
+              : undefined,
+          });
+        }
+      } else {
+        showToast({
+          type: 'warning',
+          title: `Đã lưu phiếu ${newId}`,
+          message: 'Không tìm thấy email Trưởng bộ phận để gửi thông báo tự động. Vui lòng cập nhật email quản lý hoặc báo trực tiếp trên hệ thống.',
+        });
+      }
 
       // Reset form & close modal
       setLocation('');
@@ -514,6 +530,73 @@ export function RepairProposalSubView({
       });
     } finally {
       setIsSubmitting(false);
+    }
+  };
+
+  // Resend approval email for an existing pending_manager proposal
+  const handleResendManagerEmail = async (proposal: RepairProposal) => {
+    setIsResendingEmail(true);
+    try {
+      const resolved = resolveRepairManager(
+        { id: proposal.employeeId, department: proposal.department },
+        proposal.department
+      );
+      const stepEmail = (proposal.steps?.[1]?.approverEmail || '').trim().toLowerCase();
+      const targetEmail = stepEmail.includes('@') ? stepEmail : resolved.managerEmail;
+      const targetName = proposal.steps?.[1]?.approverName || resolved.managerName;
+
+      if (!targetEmail) {
+        showToast({
+          type: 'warning',
+          title: 'Thiếu email Trưởng bộ phận',
+          message: `Không tìm thấy email người duyệt cho phiếu ${proposal.id}.`,
+        });
+        return;
+      }
+
+      const emailRes = await dispatchApprovalEmail({
+        toEmail: targetEmail,
+        managerName: targetName,
+        type: 'repair',
+        docId: proposal.id,
+        employeeId: proposal.employeeId,
+        employeeName: proposal.employeeName,
+        department: proposal.department,
+        details: {
+          title: 'Chi tiết đề xuất sửa chữa',
+          items: [
+            { label: 'Tổ / Bộ phận', value: proposal.department },
+            { label: 'Khu vực thiết bị hỏng', value: proposal.location },
+            { label: 'Tình trạng sự việc', value: proposal.issueDescription },
+            { label: 'Thời gian gửi', value: formatDateTime(proposal.createdAt) },
+          ],
+          attachments: proposal.attachments,
+        },
+      });
+
+      if (emailRes.success) {
+        showToast({
+          type: 'success',
+          title: 'Đã gửi lại email phê duyệt',
+          message: `Đã gửi email phiếu ${proposal.id} tới ${targetName} (${targetEmail}).`,
+        });
+      } else {
+        showToast({
+          type: 'warning',
+          title: 'Chưa gửi lại được email tự động',
+          message: emailRes.message || 'Không thể kết nối máy chủ gửi email.',
+          action: emailRes.mailtoUrl
+            ? {
+                label: 'Mở Outlook gửi ngay',
+                onClick: () => {
+                  window.location.href = emailRes.mailtoUrl!;
+                },
+              }
+            : undefined,
+        });
+      }
+    } finally {
+      setIsResendingEmail(false);
     }
   };
 
@@ -1532,6 +1615,36 @@ export function RepairProposalSubView({
               </div>
 
               {/* ACTION SECTIONS ACCORDING TO ROLE & STEP */}
+
+              {/* Resend approval email bar for pending_manager proposals */}
+              {selectedProposal.status === 'pending_manager' &&
+                (currentUser?.id.toLowerCase() === selectedProposal.employeeId.toLowerCase() ||
+                  isBOD ||
+                  isManagerOrTL) && (
+                  <div className="p-3.5 rounded-2xl bg-blue-50/80 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div className="flex items-start gap-2.5 text-xs text-blue-900 dark:text-blue-200">
+                      <Mail className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0 mt-0.5" />
+                      <div>
+                        <div className="font-bold">Email phê duyệt gửi tới Trưởng bộ phận</div>
+                        <div className="text-[11px] text-blue-700 dark:text-blue-300">
+                          {selectedProposal.steps?.[1]?.approverName || 'Trưởng bộ phận'}
+                          {selectedProposal.steps?.[1]?.approverEmail
+                            ? ` (${selectedProposal.steps[1].approverEmail})`
+                            : ''}
+                        </div>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      disabled={isResendingEmail}
+                      onClick={() => handleResendManagerEmail(selectedProposal)}
+                      className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-xs transition-all cursor-pointer disabled:opacity-60 shrink-0"
+                    >
+                      <Mail className="w-3.5 h-3.5" />
+                      <span>{isResendingEmail ? 'Đang gửi...' : 'Gửi lại email duyệt'}</span>
+                    </button>
+                  </div>
+                )}
 
               {/* Step 2 Actions: Manager Approval */}
               {selectedProposal.status === 'pending_manager' && (isManagerOrTL || isBOD) && (
