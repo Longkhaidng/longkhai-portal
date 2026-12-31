@@ -375,16 +375,14 @@
     "permissions": [
       "dashboard",
       "food_registration",
-      "repair",
       "announcements",
-      "leave",
       "attendance",
       "gate_pass"
     ],
     "isActive": true,
     "password": "105",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-12-31T07:58:33.243Z",
+    "updatedAt": "2026-12-31T07:59:52.507Z",
     "allowedWebIntegrations": []
   },
   {
