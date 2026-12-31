@@ -10,7 +10,7 @@
   "shift": "Ca HC (08:00 - 16:30)",
   "reason": "mất thẻ",
   "status": "pending",
-  "currentStepIndex": 1,
+  "currentStepIndex": 2,
   "steps": [
     {
       "stepName": "Bảo vệ cổng xác nhận vào/ra thực tế",
@@ -25,7 +25,9 @@
       "roleRequired": "team_leader",
       "approverId": "1114",
       "approverName": "Từ Thị Phú Minh",
-      "status": "pending"
+      "status": "approved",
+      "comment": "Đã xác nhận kiểm tra hợp lệ",
+      "actionAt": "2026-12-31T08:44:20.349Z"
     },
     {
       "stepName": "Kế toán ghi nhận trừ phí phôi thẻ",
@@ -42,7 +44,7 @@
   ],
   "qrCodeData": "https://longkhai-portal.vercel.app/scan-confirm?type=attendance&id=ATT26-0001",
   "createdAt": "2026-12-31T08:42:22.909Z",
-  "updatedAt": "2026-12-31T08:43:11.840Z",
+  "updatedAt": "2026-12-31T08:44:20.349Z",
   "actualCheckIn": "15:43",
   "actualCheckInGuard": "Lê Văn Ân",
   "actualCheckInAt": "2026-12-31T08:43:11.840Z",
