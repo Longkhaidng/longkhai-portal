@@ -9,7 +9,7 @@
   "checkOutTime": "16:30",
   "shift": "Ca HC (08:00 - 16:30)",
   "reason": "mất thẻ",
-  "status": "pending",
+  "status": "approved",
   "currentStepIndex": 3,
   "steps": [
     {
@@ -41,13 +41,16 @@
     {
       "stepName": "IT cấp phôi thẻ mới",
       "roleRequired": "it",
-      "approverName": "Bộ phận CNTT (IT)",
-      "status": "pending"
+      "approverName": "Trần Lê Hữu Lực",
+      "status": "approved",
+      "approverId": "2265",
+      "comment": "Đã xác nhận kiểm tra hợp lệ",
+      "actionAt": "2026-12-31T09:10:08.349Z"
     }
   ],
   "qrCodeData": "https://longkhai-portal.vercel.app/scan-confirm?type=attendance&id=ATT26-0001",
   "createdAt": "2026-12-31T08:42:22.909Z",
-  "updatedAt": "2026-12-31T09:01:09.665Z",
+  "updatedAt": "2026-12-31T09:10:08.349Z",
   "actualCheckIn": "15:43",
   "actualCheckInGuard": "Lê Văn Ân",
   "actualCheckInAt": "2026-12-31T08:43:11.840Z",
