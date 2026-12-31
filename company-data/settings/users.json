@@ -1,5 +1,29 @@
 [
   {
+    "id": "2881",
+    "name": "Lê Thị Tường Vy",
+    "department": "Ban Giám Đốc",
+    "position": "Công nhân tổ 1 - K",
+    "role": "employee",
+    "teamLeaderId": "2380",
+    "departmentHeadId": "1051",
+    "economicStaffId": "2576",
+    "departmentHeadEmail": "cuong.ngo@longkhai.com.vn",
+    "permissions": [
+      "dashboard",
+      "leave",
+      "attendance",
+      "gate_pass",
+      "announcements",
+      "food_registration"
+    ],
+    "allowedWebIntegrations": [],
+    "isActive": true,
+    "password": "2881",
+    "createdAt": "2026-12-31T07:39:22.061Z",
+    "updatedAt": "2026-12-31T07:39:22.061Z"
+  },
+  {
     "id": "106",
     "name": "Nguyễn Đề",
     "department": "Đội Bảo Vệ & An Ninh",
