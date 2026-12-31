@@ -1342,7 +1342,7 @@ export function AttendanceView() {
                   required
                   value={reason}
                   onChange={(e) => setReason(e.target.value)}
-                  placeholder="Ghi rõ lý do tại sao không quét được thẻ..."
+                  placeholder="Ghi rõ lý do..."
                   className="w-full p-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl"
                 />
               </div>
