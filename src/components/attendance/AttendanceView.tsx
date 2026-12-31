@@ -1396,7 +1396,7 @@ export function AttendanceView() {
                 </div>
                 {!hasTeamLeader && (
                   <p className="text-[11px] text-amber-600 dark:text-amber-400 italic">
-                    * Nhân viên khối văn phòng, mặc định duyệt qua Trưởng bộ phận.
+                    * Nhân viên khối gián tiếp, mặc định duyệt qua Trưởng bộ phận.
                   </p>
                 )}
               </div>
