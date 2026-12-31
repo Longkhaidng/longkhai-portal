@@ -1,5 +1,29 @@
 [
   {
+    "id": "2884",
+    "name": "Tô Văn Huy Hoàng",
+    "department": "Phân xưởng hoàn thành",
+    "position": "Công nhân vận hành máy sấy văng - Tổ 3 - S",
+    "role": "employee",
+    "teamLeaderId": "1079",
+    "departmentHeadId": "1051",
+    "economicStaffId": "2415",
+    "departmentHeadEmail": "cuong.ngo@longkhai.com.vn",
+    "permissions": [
+      "dashboard",
+      "leave",
+      "attendance",
+      "gate_pass",
+      "announcements",
+      "food_registration"
+    ],
+    "allowedWebIntegrations": [],
+    "isActive": true,
+    "password": "2884",
+    "createdAt": "2026-12-31T07:41:58.363Z",
+    "updatedAt": "2026-12-31T07:41:58.363Z"
+  },
+  {
     "id": "2881",
     "name": "Lê Thị Tường Vy",
     "department": "Ban Giám Đốc",
