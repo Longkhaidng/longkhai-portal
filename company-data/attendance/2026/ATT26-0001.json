@@ -10,7 +10,7 @@
   "shift": "Ca HC (08:00 - 16:30)",
   "reason": "mất thẻ",
   "status": "pending",
-  "currentStepIndex": 2,
+  "currentStepIndex": 3,
   "steps": [
     {
       "stepName": "Bảo vệ cổng xác nhận vào/ra thực tế",
@@ -32,8 +32,11 @@
     {
       "stepName": "Kế toán ghi nhận trừ phí phôi thẻ",
       "roleRequired": "accountant",
-      "approverName": "Bộ phận Kế toán Tài chính",
-      "status": "pending"
+      "approverName": "Nguyễn Thị Nga",
+      "status": "approved",
+      "approverId": "1282",
+      "comment": "Đã xác nhận kiểm tra hợp lệ",
+      "actionAt": "2026-12-31T09:01:09.665Z"
     },
     {
       "stepName": "IT cấp phôi thẻ mới",
@@ -44,7 +47,7 @@
   ],
   "qrCodeData": "https://longkhai-portal.vercel.app/scan-confirm?type=attendance&id=ATT26-0001",
   "createdAt": "2026-12-31T08:42:22.909Z",
-  "updatedAt": "2026-12-31T08:44:20.349Z",
+  "updatedAt": "2026-12-31T09:01:09.665Z",
   "actualCheckIn": "15:43",
   "actualCheckInGuard": "Lê Văn Ân",
   "actualCheckInAt": "2026-12-31T08:43:11.840Z",
