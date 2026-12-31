@@ -10,13 +10,15 @@
   "shift": "Ca HC (08:00 - 16:30)",
   "reason": "mất thẻ",
   "status": "pending",
-  "currentStepIndex": 0,
+  "currentStepIndex": 1,
   "steps": [
     {
       "stepName": "Bảo vệ cổng xác nhận vào/ra thực tế",
       "roleRequired": "security",
-      "approverName": "Tổ trưởng / Nhân viên Bảo vệ Cổng",
-      "status": "pending"
+      "approverName": "Lê Văn Ân",
+      "status": "approved",
+      "actionAt": "2026-12-31T08:43:11.840Z",
+      "comment": "Đã xác nhận kiểm tra vào/ra thực tế qua quét mã QR"
     },
     {
       "stepName": "Tổ trưởng phê duyệt giải trình",
@@ -40,5 +42,9 @@
   ],
   "qrCodeData": "https://longkhai-portal.vercel.app/scan-confirm?type=attendance&id=ATT26-0001",
   "createdAt": "2026-12-31T08:42:22.909Z",
-  "updatedAt": "2026-12-31T08:42:22.909Z"
+  "updatedAt": "2026-12-31T08:43:11.840Z",
+  "actualCheckIn": "15:43",
+  "actualCheckInGuard": "Lê Văn Ân",
+  "actualCheckInAt": "2026-12-31T08:43:11.840Z",
+  "managerNotified": true
 }
