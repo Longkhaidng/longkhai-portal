@@ -12,7 +12,7 @@
   "totalDays": 0.5,
   "reason": "Bận việc nhà",
   "cutMeal": false,
-  "status": "pending",
+  "status": "approved",
   "currentStepIndex": 1,
   "steps": [
     {
@@ -30,9 +30,12 @@
       "roleRequired": "manager",
       "approverId": "1051",
       "approverName": "Ngô Thị Cường",
-      "status": "pending"
+      "status": "approved",
+      "comment": "Đồng ý phê duyệt",
+      "actionAt": "2026-12-31T09:00:49.144Z",
+      "signature": "Ngô Thị Cường (1051)"
     }
   ],
   "createdAt": "2026-12-31T08:59:44.651Z",
-  "updatedAt": "2026-12-31T09:00:15.097Z"
+  "updatedAt": "2026-12-31T09:00:49.144Z"
 }
