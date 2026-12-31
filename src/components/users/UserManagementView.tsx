@@ -33,6 +33,13 @@ import {
   ParsedEmployeeResult,
 } from '@/lib/excel';
 import { isSuperAdminOrBOD } from '@/lib/permissions';
+import { ToastContainer, useToast } from '@/components/common/Toast';
+import {
+  BulkPermissionsModal,
+  applyBulkPermissions,
+  isProtectedRootAdmin,
+  BulkPermissionParams,
+} from './BulkPermissionsModal';
 
 
 const ROLE_LABELS: Record<UserRole, { label: string; badge: string }> = {
@@ -50,6 +57,7 @@ const ROLE_LABELS: Record<UserRole, { label: string; badge: string }> = {
 
 export function UserManagementView() {
   const { currentUser, reloadCurrentUser } = useAuth();
+  const { toasts, showToast, dismissToast } = useToast();
   const isAdmin = currentUser?.role === 'admin' || isSuperAdminOrBOD(currentUser) || currentUser?.id === '2265' || currentUser?.id === 'ADMIN01';
   const [users, setUsers] = useState<User[]>(() => storage.getUsers());
   const [departments, setDepartments] = useState<Department[]>(() => storage.getDepartments());
@@ -70,6 +78,10 @@ export function UserManagementView() {
   const [permissionTargetUser, setPermissionTargetUser] = useState<User | null>(null);
   const [selectedPermissions, setSelectedPermissions] = useState<CategoryPermission[]>([]);
   const [selectedWebIntegrations, setSelectedWebIntegrations] = useState<string[]>([]);
+
+  // Bulk Permissions State
+  const [selectedUserIds, setSelectedUserIds] = useState<string[]>([]);
+  const [showBulkPermModal, setShowBulkPermModal] = useState(false);
 
   // Manual Add New User Modal State
   const [showAddUserModal, setShowAddUserModal] = useState(false);
@@ -121,6 +133,70 @@ export function UserManagementView() {
     const matchesRole = roleFilter === 'all' || u.role === roleFilter;
     return matchesSearch && matchesDept && matchesRole;
   });
+
+  const selectableFilteredUsers = filteredUsers.filter((u) => !isProtectedRootAdmin(u.id));
+  const allFilteredSelected =
+    selectableFilteredUsers.length > 0 &&
+    selectableFilteredUsers.every((u) => selectedUserIds.includes(u.id));
+
+  const handleToggleSelectUser = (userId: string) => {
+    if (isProtectedRootAdmin(userId)) return;
+    setSelectedUserIds((prev) =>
+      prev.includes(userId) ? prev.filter((id) => id !== userId) : [...prev, userId]
+    );
+  };
+
+  const handleToggleSelectAllFiltered = () => {
+    const filteredIds = selectableFilteredUsers.map((u) => u.id);
+    if (allFilteredSelected) {
+      const filteredSet = new Set(filteredIds);
+      setSelectedUserIds((prev) => prev.filter((id) => !filteredSet.has(id)));
+    } else {
+      setSelectedUserIds((prev) => Array.from(new Set([...prev, ...filteredIds])));
+    }
+  };
+
+  const handleOpenBulkPermissions = () => {
+    if (!isAdmin) {
+      alert('Chỉ Quản trị viên (Admin) mới có quyền phân quyền hàng loạt!');
+      return;
+    }
+    setAllWebsites(storage.getWebIntegrations());
+    setShowBulkPermModal(true);
+  };
+
+  const handleApplyBulkPermissions = (params: BulkPermissionParams) => {
+    if (!isAdmin || !currentUser) return;
+    const { updatedUsers, affectedCount } = applyBulkPermissions(users, params);
+    if (affectedCount === 0) {
+      showToast({
+        type: 'warning',
+        title: 'Không có thay đổi',
+        message: 'Vui lòng chọn ít nhất 1 nhân viên (không phải quản trị gốc).',
+      });
+      return;
+    }
+
+    storage.saveUsers(updatedUsers, { id: currentUser.id, name: currentUser.name });
+    setUsers(updatedUsers);
+    reloadCurrentUser();
+    setSelectedUserIds([]);
+    setShowBulkPermModal(false);
+
+    const modeText =
+      params.mode === 'add'
+        ? 'thêm quyền'
+        : params.mode === 'replace'
+        ? 'thay thế quyền'
+        : 'gỡ bớt quyền';
+    showToast({
+      type: 'success',
+      title: 'Phân quyền hàng loạt thành công',
+      message: `Đã ${modeText} cho ${affectedCount} nhân viên (${params.permissions.length} danh mục${
+        params.applyWebIntegrations ? `, ${params.webIntegrations.length} website` : ''
+      }).`,
+    });
+  };
 
   // Handle Open Add User Modal
   const handleOpenAddUser = () => {
@@ -474,6 +550,23 @@ export function UserManagementView() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+          {isAdmin && (
+            <button
+              type="button"
+              onClick={handleOpenBulkPermissions}
+              className="px-3.5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs rounded-xl shadow-md flex items-center gap-1.5 transition-colors cursor-pointer"
+              title="Phân quyền danh mục và website tích hợp cho nhiều nhân viên cùng lúc"
+            >
+              <ShieldCheck className="w-4 h-4" />
+              <span>Phân quyền hàng loạt</span>
+              {selectedUserIds.length > 0 && (
+                <span className="px-1.5 py-0.5 rounded-full bg-white/20 text-[10px] font-black">
+                  {selectedUserIds.length}
+                </span>
+              )}
+            </button>
+          )}
+
           {/* Nút Thêm nhân viên mới */}
           <button
             onClick={handleOpenAddUser}
@@ -558,6 +651,41 @@ export function UserManagementView() {
         </div>
       </div>
 
+      {/* Inline Bulk Selection Bar */}
+      {isAdmin && selectedUserIds.length > 0 && (
+        <div className="bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800/70 rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-2 text-xs text-indigo-950 dark:text-indigo-200">
+            <span className="font-bold">
+              Đã chọn <strong className="text-indigo-600 dark:text-indigo-300">{selectedUserIds.length}</strong> nhân viên
+            </span>
+            {!allFilteredSelected && selectableFilteredUsers.length > 0 && (
+              <button
+                type="button"
+                onClick={handleToggleSelectAllFiltered}
+                className="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer"
+              >
+                Chọn tất cả đang lọc ({selectableFilteredUsers.length})
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => setSelectedUserIds([])}
+              className="text-[11px] font-semibold text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 hover:underline cursor-pointer"
+            >
+              Bỏ chọn
+            </button>
+          </div>
+          <button
+            type="button"
+            onClick={handleOpenBulkPermissions}
+            className="px-4 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs rounded-xl shadow-xs flex items-center gap-1.5 cursor-pointer"
+          >
+            <ShieldCheck className="w-3.5 h-3.5" />
+            <span>Phân quyền cho {selectedUserIds.length} nhân viên</span>
+          </button>
+        </div>
+      )}
+
       {/* Users List - Dual Responsive View */}
       <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-xs">
         {/* Mobile Card View (md:hidden) */}
@@ -578,6 +706,15 @@ export function UserManagementView() {
                 >
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
+                      {isAdmin && !isRoot && (
+                        <input
+                          type="checkbox"
+                          checked={selectedUserIds.includes(u.id)}
+                          onChange={() => handleToggleSelectUser(u.id)}
+                          className="rounded text-indigo-600 focus:ring-indigo-500"
+                          aria-label={`Chọn nhân viên ${u.id}`}
+                        />
+                      )}
                       <span className="font-mono font-bold text-xs text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/60 px-2 py-0.5 rounded-md border border-blue-200 dark:border-blue-800/60">
                         {u.id}
                       </span>
@@ -668,6 +805,18 @@ export function UserManagementView() {
           <table className="w-full text-left border-collapse text-xs min-w-[1000px]">
             <thead className="sticky top-0 z-10 bg-slate-100 dark:bg-slate-800 shadow-xs border-b border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 font-bold uppercase tracking-wider">
               <tr>
+                {isAdmin && (
+                  <th className="py-3.5 px-3 text-center w-10">
+                    <input
+                      type="checkbox"
+                      checked={allFilteredSelected}
+                      onChange={handleToggleSelectAllFiltered}
+                      className="rounded text-indigo-600 focus:ring-indigo-500 cursor-pointer"
+                      title="Chọn tất cả đang lọc"
+                      aria-label="Chọn tất cả đang lọc"
+                    />
+                  </th>
+                )}
                 <th className="py-3.5 px-3 text-center w-12">STT</th>
                 <th className="py-3.5 px-4">Mã NV (Tên Đăng Nhập)</th>
                 <th className="py-3.5 px-4">Họ và tên</th>
@@ -681,7 +830,7 @@ export function UserManagementView() {
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
               {filteredUsers.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="py-8 text-center text-slate-400">
+                  <td colSpan={isAdmin ? 9 : 8} className="py-8 text-center text-slate-400">
                     Chưa có nhân viên nào phù hợp. Vui lòng nhấn "+ Thêm nhân viên mới" hoặc "Tải lên danh sách Excel".
                   </td>
                 </tr>
@@ -695,6 +844,18 @@ export function UserManagementView() {
                       key={u.id}
                       className="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors"
                     >
+                      {isAdmin && (
+                        <td className="py-3 px-3 text-center">
+                          <input
+                            type="checkbox"
+                            checked={!isRoot && selectedUserIds.includes(u.id)}
+                            disabled={isRoot}
+                            onChange={() => handleToggleSelectUser(u.id)}
+                            className="rounded text-indigo-600 focus:ring-indigo-500 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                            aria-label={`Chọn nhân viên ${u.id}`}
+                          />
+                        </td>
+                      )}
                       <td className="py-3 px-3 text-center font-bold text-slate-500 dark:text-slate-400">
                         {index + 1}
                       </td>
@@ -1798,6 +1959,17 @@ export function UserManagementView() {
         </div>
       )}
 
+      <BulkPermissionsModal
+        isOpen={showBulkPermModal}
+        onClose={() => setShowBulkPermModal(false)}
+        users={users}
+        departments={departments}
+        websites={allWebsites}
+        initialSelectedIds={selectedUserIds}
+        onApply={handleApplyBulkPermissions}
+      />
+
+      <ToastContainer toasts={toasts} onDismiss={dismissToast} />
     </div>
   );
 }
