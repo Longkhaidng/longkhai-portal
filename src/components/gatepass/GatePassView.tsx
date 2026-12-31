@@ -2244,7 +2244,7 @@ export function GatePassView() {
                 </div>
                 {!hasTeamLeader && (
                   <p className="text-[11px] text-amber-600 dark:text-amber-400 italic">
-                    * Nhân viên chưa được thiết lập mã Tổ trưởng trong hệ thống, mặc định duyệt qua {isMaternitySelected ? 'Trưởng bộ phận → Trưởng phòng HCNS' : 'Trưởng bộ phận'}.
+                    * Nhân viên khối văn phòng, mặc định duyệt qua {isMaternitySelected ? 'Trưởng bộ phận → Trưởng phòng HCNS' : 'Trưởng bộ phận'}.
                   </p>
                 )}
               </div>
