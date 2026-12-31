@@ -26,7 +26,7 @@
   {
     "id": "2881",
     "name": "Lê Thị Tường Vy",
-    "department": "Ban Giám Đốc",
+    "department": "Phân xưởng hoàn thành",
     "position": "Công nhân tổ 1 - K",
     "role": "employee",
     "teamLeaderId": "2380",
@@ -45,7 +45,7 @@
     "isActive": true,
     "password": "2881",
     "createdAt": "2026-12-31T07:39:22.061Z",
-    "updatedAt": "2026-12-31T07:39:22.061Z"
+    "updatedAt": "2026-12-31T07:42:07.354Z"
   },
   {
     "id": "106",
