@@ -1,0 +1,35 @@
+{
+  "id": "LR26-0001",
+  "employeeId": "1116",
+  "employeeName": "Nguyễn Thị Diễm Thúy",
+  "department": "Phân xưởng hoàn thành",
+  "leaveType": "phep_nam",
+  "shift": "Ca HC (08:00 - 16:30)",
+  "fromDate": "2027-01-02",
+  "toDate": "2027-01-02",
+  "fromTime": "08:00",
+  "toTime": "12:30",
+  "totalDays": 0.5,
+  "reason": "Bận việc nhà",
+  "cutMeal": false,
+  "status": "pending",
+  "currentStepIndex": 0,
+  "steps": [
+    {
+      "stepName": "Tổ trưởng phê duyệt",
+      "roleRequired": "team_leader",
+      "approverId": "1114",
+      "approverName": "Từ Thị Phú Minh",
+      "status": "pending"
+    },
+    {
+      "stepName": "Trưởng bộ phận phê duyệt",
+      "roleRequired": "manager",
+      "approverId": "1051",
+      "approverName": "Ngô Thị Cường",
+      "status": "pending"
+    }
+  ],
+  "createdAt": "2026-12-31T08:59:44.651Z",
+  "updatedAt": "2026-12-31T08:59:44.651Z"
+}
