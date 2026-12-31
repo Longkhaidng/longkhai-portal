@@ -3,6 +3,7 @@
 import React, { useState, useMemo } from 'react';
 import { useAuth } from '@/lib/auth-context';
 import { storage } from '@/lib/storage';
+import { cleanDeepLinkParamsPreserveTab } from '@/lib/portal-history';
 import {
   GatePass,
   GatePassAsset,
@@ -103,7 +104,7 @@ export function GatePassView() {
           if (action === 'reject') {
             setIsRejecting(true);
           }
-          window.history.replaceState({}, '', window.location.pathname);
+          cleanDeepLinkParamsPreserveTab();
         }
       }
     }

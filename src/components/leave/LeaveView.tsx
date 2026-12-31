@@ -3,6 +3,7 @@
 import React, { useState, useMemo } from 'react';
 import { useAuth } from '@/lib/auth-context';
 import { storage } from '@/lib/storage';
+import { cleanDeepLinkParamsPreserveTab } from '@/lib/portal-history';
 import { LeaveRequest, LeaveType, LEAVE_TYPE_LABELS, LEAVE_SHIFTS, ApprovalStep } from '@/types/leave';
 import {
   CalendarDays,
@@ -127,7 +128,7 @@ export function LeaveView() {
           if (action === 'reject') {
             setIsRejectingModal(true);
           }
-          window.history.replaceState({}, '', window.location.pathname);
+          cleanDeepLinkParamsPreserveTab();
         }
       }
     }

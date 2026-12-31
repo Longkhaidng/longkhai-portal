@@ -22,9 +22,10 @@ export type ProposalCategory = 'repair' | 'stationery' | 'general';
 
 export interface ProposalHubViewProps {
   initialCategory?: ProposalCategory;
+  onCategoryChange?: (category: ProposalCategory) => void;
 }
 
-export function ProposalHubView({ initialCategory = 'repair' }: ProposalHubViewProps) {
+export function ProposalHubView({ initialCategory = 'repair', onCategoryChange }: ProposalHubViewProps) {
   const { currentUser } = useAuth();
   const [activeCategory, setActiveCategory] = useState<ProposalCategory>(initialCategory);
   const [openModalCategory, setOpenModalCategory] = useState<ProposalCategory | null>(null);
@@ -37,8 +38,15 @@ export function ProposalHubView({ initialCategory = 'repair' }: ProposalHubViewP
     }
   }, [initialCategory]);
 
-  const handleCategoryCardClick = (cat: ProposalCategory) => {
+  const switchCategory = (cat: ProposalCategory) => {
     setActiveCategory(cat);
+    if (cat !== activeCategory) {
+      onCategoryChange?.(cat);
+    }
+  };
+
+  const handleCategoryCardClick = (cat: ProposalCategory) => {
+    switchCategory(cat);
     setOpenModalCategory(cat);
   };
 
@@ -309,7 +317,7 @@ export function ProposalHubView({ initialCategory = 'repair' }: ProposalHubViewP
         </span>
         <button
           type="button"
-          onClick={() => setActiveCategory('repair')}
+          onClick={() => switchCategory('repair')}
           className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
             activeCategory === 'repair'
               ? 'bg-amber-500 text-white shadow-xs'
@@ -322,7 +330,7 @@ export function ProposalHubView({ initialCategory = 'repair' }: ProposalHubViewP
 
         <button
           type="button"
-          onClick={() => setActiveCategory('stationery')}
+          onClick={() => switchCategory('stationery')}
           className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
             activeCategory === 'stationery'
               ? 'bg-blue-600 text-white shadow-xs'
@@ -335,7 +343,7 @@ export function ProposalHubView({ initialCategory = 'repair' }: ProposalHubViewP
 
         <button
           type="button"
-          onClick={() => setActiveCategory('general')}
+          onClick={() => switchCategory('general')}
           className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
             activeCategory === 'general'
               ? 'bg-purple-600 text-white shadow-xs'

@@ -4,6 +4,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { useAuth } from '@/lib/auth-context';
 import { isSuperAdminOrBOD } from '@/lib/permissions';
 import { storage } from '@/lib/storage';
+import { pushPortalHistory, readPortalUrlState } from '@/lib/portal-history';
 import {
   PCCCCategory,
   PCCCDevice,
@@ -61,7 +62,28 @@ export function PCCCInspectionView() {
   const [inspections, setInspections] = useState<PCCCInspection[]>([]);
 
   // 2 Sub-tabs: 'dashboard' | 'devices' (Bỏ mục Nhật Ký & Báo Cáo theo yêu cầu)
-  const [activeTab, setActiveTab] = useState<'dashboard' | 'devices'>('dashboard');
+  const [activeTab, setActiveTab] = useState<'dashboard' | 'devices'>(() =>
+    readPortalUrlState().sub === 'devices' ? 'devices' : 'dashboard'
+  );
+
+  const handleSelectSubTab = (nextTab: 'dashboard' | 'devices') => {
+    setActiveTab(nextTab);
+    pushPortalHistory('pccc', { sub: nextTab === 'dashboard' ? undefined : nextTab });
+  };
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const handlePopState = (e: PopStateEvent) => {
+      const stateTab = e.state?.__lkPortal ? e.state.tab : undefined;
+      const urlState = readPortalUrlState(window.location.search);
+      if ((stateTab || urlState.tab) === 'pccc') {
+        const sub = e.state?.__lkPortal ? e.state.sub : urlState.sub;
+        setActiveTab(sub === 'devices' ? 'devices' : 'dashboard');
+      }
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
 
   // Filters for Dashboard/Devices
   const [categoryFilter, setCategoryFilter] = useState<string>('all');
@@ -381,7 +403,7 @@ export function PCCCInspectionView() {
       {/* 2 Sub-Navigation Tabs (Đã bỏ tab 'Nhật Ký & Báo Cáo' theo Hình 3) */}
       <div className="flex items-center gap-1.5 border-b border-slate-200 dark:border-slate-800 pb-1.5 overflow-x-auto no-scrollbar no-print">
         <button
-          onClick={() => setActiveTab('dashboard')}
+          onClick={() => handleSelectSubTab('dashboard')}
           className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap shrink-0 cursor-pointer ${
             activeTab === 'dashboard'
               ? 'bg-red-600 text-white shadow-xs'
@@ -393,7 +415,7 @@ export function PCCCInspectionView() {
         </button>
 
         <button
-          onClick={() => setActiveTab('devices')}
+          onClick={() => handleSelectSubTab('devices')}
           className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap shrink-0 cursor-pointer ${
             activeTab === 'devices'
               ? 'bg-red-600 text-white shadow-xs'
@@ -417,7 +439,7 @@ export function PCCCInspectionView() {
                 setStatusFilter('all');
                 setCategoryFilter('all');
                 setSearchTerm('');
-                setActiveTab('devices');
+                handleSelectSubTab('devices');
               }}
               className="p-3.5 sm:p-4 rounded-2xl border bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 shadow-xs hover:border-slate-300 dark:hover:border-slate-700 transition-all text-left cursor-pointer group"
             >
@@ -446,7 +468,7 @@ export function PCCCInspectionView() {
               onClick={() => {
                 setStatusFilter('pass');
                 setCategoryFilter('all');
-                setActiveTab('devices');
+                handleSelectSubTab('devices');
               }}
               className="p-3.5 sm:p-4 rounded-2xl border bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 shadow-xs hover:border-emerald-300 dark:hover:border-emerald-800 transition-all text-left cursor-pointer group"
             >
@@ -477,7 +499,7 @@ export function PCCCInspectionView() {
               onClick={() => {
                 setStatusFilter('fail');
                 setCategoryFilter('all');
-                setActiveTab('devices');
+                handleSelectSubTab('devices');
               }}
               className="p-3.5 sm:p-4 rounded-2xl border bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 shadow-xs hover:border-rose-300 dark:hover:border-rose-800 transition-all text-left cursor-pointer group"
             >
@@ -506,7 +528,7 @@ export function PCCCInspectionView() {
               onClick={() => {
                 setStatusFilter('expiring');
                 setCategoryFilter('all');
-                setActiveTab('devices');
+                handleSelectSubTab('devices');
               }}
               className="p-3.5 sm:p-4 rounded-2xl border bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 shadow-xs hover:border-amber-300 dark:hover:border-amber-800 transition-all text-left cursor-pointer group"
             >
@@ -610,7 +632,7 @@ export function PCCCInspectionView() {
                         type="button"
                         onClick={() => {
                           setCategoryFilter(cat.key);
-                          setActiveTab('devices');
+                          handleSelectSubTab('devices');
                         }}
                         className="px-3 py-2 rounded-xl border border-slate-100 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/40 hover:bg-white dark:hover:bg-slate-800 hover:border-slate-300 dark:hover:border-slate-700 transition-all flex items-center justify-between text-left cursor-pointer group"
                       >
@@ -639,7 +661,7 @@ export function PCCCInspectionView() {
                   onClick={() => {
                     setCategoryFilter('all');
                     setStatusFilter('all');
-                    setActiveTab('devices');
+                    handleSelectSubTab('devices');
                   }}
                   className="font-bold text-red-600 hover:text-red-700 flex items-center gap-1 cursor-pointer"
                 >
@@ -787,7 +809,7 @@ export function PCCCInspectionView() {
                 <span>Dữ liệu thực tế giám sát PCCC</span>
                 <button
                   type="button"
-                  onClick={() => setActiveTab('devices')}
+                  onClick={() => handleSelectSubTab('devices')}
                   className="font-bold text-blue-600 hover:text-blue-700 flex items-center gap-1 cursor-pointer"
                 >
                   <span>Mở bảng danh mục</span>

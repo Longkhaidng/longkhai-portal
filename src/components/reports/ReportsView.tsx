@@ -3,6 +3,7 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { useAuth } from '@/lib/auth-context';
 import { storage } from '@/lib/storage';
+import { pushPortalHistory, readPortalUrlState } from '@/lib/portal-history';
 import { exportReportToExcel, exportStationeryReportToExcel, exportPCCCReportToExcel, exportFoodReportToExcel, formatPCCCChecklistSummary } from '@/lib/excel';
 import {
   Flame,
@@ -67,15 +68,43 @@ function getTodayStrVN(): string {
   }
 }
 
+const VALID_REPORT_TYPES = [
+  'leave',
+  'attendance',
+  'gate_pass',
+  'meal_cut',
+  'repair',
+  'stationery',
+  'general',
+  'departments',
+  'pccc',
+  'periodic_inspection',
+  'food_registration',
+  'food_inspection',
+  'camera',
+] as const;
+
+type ReportTypeKey = (typeof VALID_REPORT_TYPES)[number];
+
+function getInitialReportType(): ReportTypeKey {
+  const sub = readPortalUrlState().sub;
+  if (sub && (VALID_REPORT_TYPES as readonly string[]).includes(sub)) {
+    return sub as ReportTypeKey;
+  }
+  return 'leave';
+}
+
 export function ReportsView() {
   const { currentUser } = useAuth();
   const canAccessCamera = canAccessCameraReport(currentUser);
-  const [reportType, setReportType] = useState<'leave' | 'attendance' | 'gate_pass' | 'meal_cut' | 'repair' | 'stationery' | 'general' | 'departments' | 'pccc' | 'periodic_inspection' | 'food_registration' | 'food_inspection' | 'camera'>('leave');
+  const [reportType, setReportType] = useState<ReportTypeKey>(() => getInitialReportType());
   const [fromDate, setFromDate] = useState<string>(() => getTodayStrVN());
   const [toDate, setToDate] = useState<string>(() => getTodayStrVN());
   const [departmentFilter, setDepartmentFilter] = useState('all');
   const [searchTerm, setSearchTerm] = useState('');
-  const [statusFilter, setStatusFilter] = useState('all');
+  const [statusFilter, setStatusFilter] = useState(() =>
+    getInitialReportType() === 'pccc' ? 'inspected' : 'all'
+  );
   const [pcccCategoryFilter, setPcccCategoryFilter] = useState('all');
   const [periodicCategoryFilter, setPeriodicCategoryFilter] = useState<'all' | 'first_aid' | 'eyewash' | 'stormwater' | 'groundwater_soil'>('all');
   const [foodCategoryFilter, setFoodCategoryFilter] = useState<'all' | FoodCategory>('all');
@@ -125,7 +154,32 @@ export function ReportsView() {
     setFoodCategoryFilter('all');
     setDepartmentFilter('all');
     setSearchTerm('');
+    pushPortalHistory('reports', { sub: type === 'leave' ? undefined : type });
   };
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const handlePopState = (e: PopStateEvent) => {
+      const stateTab = e.state?.__lkPortal ? e.state.tab : undefined;
+      const urlState = readPortalUrlState(window.location.search);
+      if ((stateTab || urlState.tab) === 'reports') {
+        const sub = e.state?.__lkPortal ? e.state.sub : urlState.sub;
+        const nextType: ReportTypeKey =
+          sub && (VALID_REPORT_TYPES as readonly string[]).includes(sub)
+            ? (sub as ReportTypeKey)
+            : 'leave';
+        setReportType(nextType);
+        setStatusFilter(nextType === 'pccc' ? 'inspected' : 'all');
+        setPcccCategoryFilter('all');
+        setPeriodicCategoryFilter('all');
+        setFoodCategoryFilter('all');
+        setDepartmentFilter('all');
+        setSearchTerm('');
+      }
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
 
   const departments = storage.getDepartments();
   const users = storage.getUsers();

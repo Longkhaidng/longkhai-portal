@@ -11,6 +11,11 @@ import { CategoryPermission, WebIntegration } from '@/types/user';
 import { ShieldAlert, Lock } from 'lucide-react';
 import { storage } from '@/lib/storage';
 import {
+  pushPortalHistory,
+  readPortalUrlState,
+  PortalHistoryState,
+} from '@/lib/portal-history';
+import {
   filterUserLeaves,
   filterUserAttendances,
   filterUserGatePasses,
@@ -135,6 +140,35 @@ function PortalAppContent() {
   const [gasScanFromUrl, setGasScanFromUrl] = useState(false);
   const [gasStationFromUrl, setGasStationFromUrl] = useState<string | undefined>(undefined);
   const [showSlowBootActions, setShowSlowBootActions] = useState(false);
+  const historyInitUserRef = React.useRef<string | null>(null);
+
+  const navigateToTab = React.useCallback((nextTab: string) => {
+    setViewingWebSite(null);
+    setIsMobileMenuOpen(false);
+    setCurrentTab(nextTab);
+    pushPortalHistory(nextTab);
+  }, []);
+
+  const navigateToWebSite = React.useCallback(
+    (site: WebIntegration) => {
+      setViewingWebSite(site);
+      setIsMobileMenuOpen(false);
+      pushPortalHistory(currentTab, { webSiteId: site.id });
+    },
+    [currentTab]
+  );
+
+  const navigateBackOrDashboard = React.useCallback(() => {
+    if (
+      typeof window !== 'undefined' &&
+      window.history.length > 1 &&
+      (window.history.state as Partial<PortalHistoryState> | null)?.__lkPortal
+    ) {
+      window.history.back();
+      return;
+    }
+    navigateToTab('dashboard');
+  }, [navigateToTab]);
 
   React.useEffect(() => {
     try {
@@ -179,38 +213,85 @@ function PortalAppContent() {
     };
   }, []);
   React.useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const urlParams = new URLSearchParams(window.location.search);
-      const tabParam = urlParams.get('tab');
-      if (tabParam === 'gas_inspection' || urlParams.get('gas') || urlParams.get('type') === 'gas') {
-        setCurrentTab('gas_inspection');
-        if (urlParams.get('scan') === 'true') {
-          setGasScanFromUrl(true);
-        }
-        if (urlParams.get('stationId')) {
-          setGasStationFromUrl(urlParams.get('stationId') || undefined);
-        }
-      } else if (tabParam) {
-        setCurrentTab(tabParam);
-      } else if (urlParams.get('pccc')) {
-        setCurrentTab('pccc');
-      } else {
-        const targetType = urlParams.get('type');
-        if (targetType) {
-          if (targetType === 'leave') setCurrentTab('leave');
-          else if (targetType === 'attendance') setCurrentTab('attendance');
-          else if (targetType === 'gate_pass') setCurrentTab('gate_pass');
-          else if (targetType === 'repair') setCurrentTab('proposals_repair');
-          else if (targetType === 'stationery') setCurrentTab('proposals_stationery');
-          else if (targetType === 'general') setCurrentTab('proposals_general');
-          else if (targetType === 'food' || targetType === 'food_registration') setCurrentTab('food_registration');
-        } else {
-          // Mặc định khi người lao động đăng nhập vào hệ thống luôn chuyển đến trang chủ dashboard
-          setCurrentTab('dashboard');
-        }
-      }
+    if (typeof window === 'undefined') return;
+    if (!currentUser?.id) {
+      historyInitUserRef.current = null;
+      return;
     }
+    if (historyInitUserRef.current === currentUser.id) return;
+    historyInitUserRef.current = currentUser.id;
+
+    const parsed = readPortalUrlState(window.location.search);
+    setCurrentTab(parsed.tab);
+    setGasScanFromUrl(parsed.gasScan);
+    setGasStationFromUrl(parsed.gasStationId);
+
+    if (parsed.webSiteId) {
+      const site = storage.getWebIntegrations().find((w) => w.id === parsed.webSiteId);
+      setViewingWebSite(site || null);
+    } else {
+      setViewingWebSite(null);
+    }
+
+    try {
+      const originalRelativeUrl =
+        window.location.pathname + window.location.search + window.location.hash;
+      const existingState = window.history.state as Partial<PortalHistoryState> | null;
+      if (parsed.tab !== 'dashboard' && !existingState?.__lkPortal) {
+        // Seed Dashboard as the base entry so Back from a direct link returns to Dashboard instead of exiting
+        window.history.replaceState(
+          { __lkPortal: true, tab: 'dashboard', webSiteId: null } satisfies PortalHistoryState,
+          '',
+          '/'
+        );
+        window.history.pushState(
+          {
+            __lkPortal: true,
+            tab: parsed.tab,
+            sub: parsed.sub,
+            webSiteId: parsed.webSiteId ?? null,
+          } satisfies PortalHistoryState,
+          '',
+          originalRelativeUrl
+        );
+      } else {
+        window.history.replaceState(
+          {
+            ...(existingState || {}),
+            __lkPortal: true,
+            tab: parsed.tab,
+            sub: parsed.sub,
+            webSiteId: parsed.webSiteId ?? null,
+          } satisfies PortalHistoryState,
+          '',
+          originalRelativeUrl
+        );
+      }
+    } catch {}
   }, [currentUser?.id]);
+
+  // Listen to browser Back/Forward buttons (popstate) so navigating back returns to previous portal page
+  React.useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const handlePopState = (event: PopStateEvent) => {
+      const state = event.state as Partial<PortalHistoryState> | null;
+      const parsed = readPortalUrlState(window.location.search);
+      const targetTab = state?.__lkPortal && state.tab ? state.tab : parsed.tab;
+      const targetWebId = state?.__lkPortal ? state.webSiteId : parsed.webSiteId;
+
+      if (targetWebId) {
+        const site = storage.getWebIntegrations().find((w) => w.id === targetWebId);
+        setViewingWebSite(site || null);
+        setCurrentTab(targetTab);
+      } else {
+        setViewingWebSite(null);
+        setCurrentTab(targetTab);
+      }
+      setIsMobileMenuOpen(false);
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
 
   // Loading state
   if (isLoading) {
@@ -411,7 +492,7 @@ function PortalAppContent() {
               Bạn không có quyền truy cập vào website tích hợp <b className="text-slate-800 dark:text-slate-200">{viewingWebSite.title}</b>. Vui lòng liên hệ Quản trị viên để được cấp quyền.
             </p>
             <button
-              onClick={() => setViewingWebSite(null)}
+              onClick={() => navigateBackOrDashboard()}
               className="mt-4 px-4 py-2 bg-blue-600 text-white font-bold text-xs rounded-xl shadow-xs"
             >
               Quay lại Dashboard
@@ -423,7 +504,7 @@ function PortalAppContent() {
       return (
         <EmbeddedWebView
           site={viewingWebSite}
-          onBack={() => setViewingWebSite(null)}
+          onBack={() => navigateBackOrDashboard()}
         />
       );
     }
@@ -443,7 +524,7 @@ function PortalAppContent() {
               Mục Hướng dẫn triển khai GitHub chỉ dành riêng cho Quản trị viên hệ thống (Admin).
             </p>
             <button
-              onClick={() => setCurrentTab('dashboard')}
+              onClick={() => navigateToTab('dashboard')}
               className="mt-4 px-4 py-2 bg-blue-600 text-white font-bold text-xs rounded-xl shadow-xs"
             >
               Quay lại Dashboard
@@ -469,7 +550,7 @@ function PortalAppContent() {
               Tài khoản <b className="text-slate-800 dark:text-slate-200">{currentUser.name}</b> ({currentUser.id}) chưa được phân quyền truy cập danh mục Phiếu đề xuất. Vui lòng liên hệ Quản trị viên để được cấp quyền.
             </p>
             <button
-              onClick={() => setCurrentTab('dashboard')}
+              onClick={() => navigateToTab('dashboard')}
               className="mt-4 px-4 py-2 bg-blue-600 text-white font-bold text-xs rounded-xl shadow-xs"
             >
               Quay lại Dashboard
@@ -514,7 +595,7 @@ function PortalAppContent() {
             Tài khoản <b className="text-slate-800 dark:text-slate-200">{currentUser.name}</b> ({currentUser.id}) chưa được phân quyền truy cập danh mục này. Vui lòng liên hệ Quản trị viên để được cấp quyền qua file Excel hoặc ma trận phân quyền.
           </p>
           <button
-            onClick={() => setCurrentTab('dashboard')}
+            onClick={() => navigateToTab('dashboard')}
             className="mt-4 px-4 py-2 bg-blue-600 text-white font-bold text-xs rounded-xl shadow-xs"
           >
             Quay lại Dashboard
@@ -525,10 +606,7 @@ function PortalAppContent() {
 
     switch (currentTab) {
       case 'dashboard':
-        return <DashboardView onNavigateTab={(tab) => {
-          setViewingWebSite(null);
-          setCurrentTab(tab);
-        }} />;
+        return <DashboardView onNavigateTab={(tab) => navigateToTab(tab)} />;
       case 'departments':
         return <DepartmentManagementView />;
       case 'food_registration':
@@ -547,18 +625,18 @@ function PortalAppContent() {
         return <GatePassView />;
       case 'proposals':
       case 'repair':
-        return <ProposalHubView initialCategory="repair" />;
+        return <ProposalHubView initialCategory="repair" onCategoryChange={(cat) => navigateToTab(`proposals_${cat}`)} />;
       case 'proposals_repair':
-        return <ProposalHubView initialCategory="repair" />;
+        return <ProposalHubView initialCategory="repair" onCategoryChange={(cat) => navigateToTab(`proposals_${cat}`)} />;
       case 'proposals_stationery':
-        return <ProposalHubView initialCategory="stationery" />;
+        return <ProposalHubView initialCategory="stationery" onCategoryChange={(cat) => navigateToTab(`proposals_${cat}`)} />;
       case 'proposals_general':
-        return <ProposalHubView initialCategory="general" />;
+        return <ProposalHubView initialCategory="general" onCategoryChange={(cat) => navigateToTab(`proposals_${cat}`)} />;
       case 'pccc':
-        if (!hasPermission('pccc')) return <DashboardView onNavigateTab={(tab: string) => setCurrentTab(tab)} />;
+        if (!hasPermission('pccc')) return <DashboardView onNavigateTab={(tab: string) => navigateToTab(tab)} />;
         return <PCCCInspectionView />;
       case 'gas_inspection':
-        if (!hasPermission('gas_inspection')) return <DashboardView onNavigateTab={(tab: string) => setCurrentTab(tab)} />;
+        if (!hasPermission('gas_inspection')) return <DashboardView onNavigateTab={(tab: string) => navigateToTab(tab)} />;
         return (
           <GasInspectionView
             initialScan={gasScanFromUrl}
@@ -582,7 +660,7 @@ function PortalAppContent() {
       case 'web_integrations':
         return (
           <WebIntegrationManagementView
-            onSelectSiteToView={(site) => setViewingWebSite(site)}
+            onSelectSiteToView={(site) => navigateToWebSite(site)}
           />
         );
       case 'plugins':
@@ -612,7 +690,7 @@ function PortalAppContent() {
                     Bạn không có quyền truy cập vào website tích hợp <b className="text-slate-800 dark:text-slate-200">{site.title}</b>. Vui lòng liên hệ Quản trị viên để được cấp quyền.
                   </p>
                   <button
-                    onClick={() => setCurrentTab('dashboard')}
+                    onClick={() => navigateToTab('dashboard')}
                     className="mt-4 px-4 py-2 bg-blue-600 text-white font-bold text-xs rounded-xl shadow-xs"
                   >
                     Quay lại Dashboard
@@ -624,15 +702,12 @@ function PortalAppContent() {
             return (
               <EmbeddedWebView
                 site={site}
-                onBack={() => setCurrentTab('dashboard')}
+                onBack={() => navigateBackOrDashboard()}
               />
             );
           }
         }
-        return <DashboardView onNavigateTab={(tab) => {
-          setViewingWebSite(null);
-          setCurrentTab(tab);
-        }} />;
+        return <DashboardView onNavigateTab={(tab) => navigateToTab(tab)} />;
     }
   };
 
@@ -643,11 +718,7 @@ function PortalAppContent() {
         currentTab={viewingWebSite ? `web_${viewingWebSite.id}` : currentTab}
         isOpen={isMobileMenuOpen}
         onClose={() => setIsMobileMenuOpen(false)}
-        onSelectTab={(tabId) => {
-          setViewingWebSite(null);
-          setCurrentTab(tabId);
-          setIsMobileMenuOpen(false);
-        }}
+        onSelectTab={(tabId) => navigateToTab(tabId)}
         pendingCounts={{
           leave: pendingLeaves,
           attendance: pendingAtts,
@@ -658,19 +729,14 @@ function PortalAppContent() {
           foodRegistration: pendingFoods,
           camera: pendingCameras,
         }}
-        onSelectIntegratedWeb={(site) => {
-          setViewingWebSite(site);
-          setIsMobileMenuOpen(false);
-        }}
+        onSelectIntegratedWeb={(site) => navigateToWebSite(site)}
       />
 
       {/* Main App Container */}
       <div className="flex-1 flex flex-col min-w-0 min-h-screen">
         <Header
           onToggleSidebar={() => setIsMobileMenuOpen((prev) => !prev)}
-          onOpenGitHubSettings={() => {
-            setCurrentTab('settings');
-          }}
+          onOpenGitHubSettings={() => navigateToTab('settings')}
         />
         {/* Placeholder spacer for fixed top header */}
         <div className="h-16 shrink-0" aria-hidden="true" />

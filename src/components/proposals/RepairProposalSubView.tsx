@@ -3,6 +3,7 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { useAuth } from '@/lib/auth-context';
 import { storage } from '@/lib/storage';
+import { cleanDeepLinkParamsPreserveTab } from '@/lib/portal-history';
 import {
   RepairProposal,
   RepairProposalStatus,
@@ -318,7 +319,7 @@ export function RepairProposalSubView({
           if (action === 'reject') {
             setIsRejecting(true);
           }
-          window.history.replaceState({}, '', window.location.pathname);
+          cleanDeepLinkParamsPreserveTab();
         }
       }
     }
