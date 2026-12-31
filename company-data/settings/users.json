@@ -1048,9 +1048,9 @@
     "position": "Công nhân tổ 4 - TN-GBG",
     "role": "employee",
     "teamLeaderId": "1114",
-    "departmentHeadId": "2265",
-    "economicStaffId": "2265",
-    "departmentHeadEmail": "it@longkhai.com.vn",
+    "departmentHeadId": "1051",
+    "economicStaffId": "2795",
+    "departmentHeadEmail": "cuong.ngo@longkhai.com.vn",
     "permissions": [
       "dashboard",
       "food_registration",
@@ -1063,7 +1063,7 @@
     "isActive": true,
     "password": "1116",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-12-31T07:51:34.064Z",
+    "updatedAt": "2026-12-31T07:57:23.596Z",
     "allowedWebIntegrations": []
   },
   {
