@@ -297,21 +297,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }
     }
 
-    // Kiểm tra hệ thống Gas: cho phép nhân sự được phân quyền, hoặc EHS / Cơ điện / Bảo trì / Bếp / HCNS / Quản lý
-    if (category === 'gas_inspection') {
-      if (Array.isArray(currentUser.permissions) && currentUser.permissions.includes('gas_inspection')) {
-        return true;
-      }
-      if (
-        currentUser.role === 'ehs' ||
-        currentUser.role === 'hr' ||
-        currentUser.role === 'manager' ||
-        (currentUser.department && /cơ điện|bảo trì|an toàn|ehs|pccc|bếp|nhà bếp|kcs/i.test(currentUser.department))
-      ) {
-        return true;
-      }
-    }
-
     // Phiếu Ra - Vào Cổng: mở quyền cho nhân viên C&B (2818) và Trưởng phòng HCNS (1867)
     if (category === 'gate_pass') {
       if (

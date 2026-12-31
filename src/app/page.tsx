@@ -567,11 +567,15 @@ function PortalAppContent() {
         'departments',
         'leave',
         'attendance',
+        'overtime',
         'gate_pass',
         'food_registration',
         'food_inspection',
         'camera',
         'repair',
+        'pccc',
+        'gas_inspection',
+        'periodic_inspection',
         'announcements',
         'forms',
         'reports',
@@ -582,7 +586,11 @@ function PortalAppContent() {
       ].includes(tab);
     };
 
-    if (isCategory(currentTab) && !hasPermission(currentTab)) {
+    const requiredCategory = currentTab.startsWith('periodic_')
+      ? 'periodic_inspection'
+      : currentTab;
+
+    if (isCategory(requiredCategory) && !hasPermission(requiredCategory)) {
       return (
         <div className="min-h-[50vh] flex flex-col items-center justify-center text-center p-8 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800">
           <div className="p-4 bg-rose-50 dark:bg-rose-950/60 text-rose-600 rounded-2xl mb-3">
