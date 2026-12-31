@@ -105,12 +105,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "2876",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "2874",
@@ -127,12 +131,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "2874",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "2871",
@@ -149,12 +157,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "2871",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "BOD",
@@ -490,12 +502,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "1015",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "1020",
@@ -680,12 +696,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "1056",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "1061",
@@ -701,12 +721,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "1061",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "1070",
@@ -722,12 +746,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "1070",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "1079",
@@ -743,12 +771,15 @@
       "food_registration",
       "repair",
       "announcements",
-      "reports"
+      "reports",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "1079",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T03:54:06.390Z",
+    "updatedAt": "2026-12-31T07:46:50.197Z",
     "allowedWebIntegrations": []
   },
   {
@@ -806,12 +837,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "1096",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "1097",
@@ -826,12 +861,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "1097",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "1101",
@@ -847,12 +886,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "1101",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "1104",
@@ -868,12 +911,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "1104",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "1114",
@@ -913,12 +960,14 @@
       "food_registration",
       "repair",
       "announcements",
-      "gate_pass"
+      "gate_pass",
+      "attendance",
+      "leave"
     ],
     "isActive": true,
     "password": "1116",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-12-03T06:43:08.578Z",
+    "updatedAt": "2026-12-31T07:46:50.197Z",
     "allowedWebIntegrations": []
   },
   {
@@ -934,12 +983,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "1118",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "1119",
@@ -955,12 +1008,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "1119",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "1121",
@@ -976,12 +1033,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "1121",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "1131",
@@ -1041,12 +1102,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "1147",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "1158",
@@ -1062,12 +1127,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "1158",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "1204",
@@ -1125,12 +1194,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "1240",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "1241",
@@ -1167,12 +1240,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "1243",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "1246",
@@ -1228,12 +1305,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "1255",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "1258",
@@ -1249,12 +1330,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "1258",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "1264",
@@ -1270,12 +1355,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "1264",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "1271",
@@ -1331,12 +1420,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "1305",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "1307",
@@ -1352,12 +1445,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "1307",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "1308",
@@ -1373,12 +1470,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "1308",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "1348",
@@ -1394,12 +1495,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "1348",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "1368",
@@ -1415,12 +1520,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "1368",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "1400",
@@ -1476,12 +1585,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "1413",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "1418",
@@ -1539,12 +1652,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "1443",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "1444",
@@ -1560,12 +1677,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "1444",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "1466",
@@ -1601,12 +1722,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "1491",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "1503",
@@ -1622,12 +1747,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "1503",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "1527",
@@ -1664,12 +1793,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "1532",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "1554",
@@ -1725,12 +1858,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "1598",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "1635",
@@ -1746,12 +1883,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "1635",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "1637",
@@ -1767,12 +1908,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "1637",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "1640",
@@ -1788,12 +1933,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "1640",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "1643",
@@ -1809,12 +1958,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "1643",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "1649",
@@ -1830,12 +1983,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "1649",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "1672",
@@ -1871,12 +2028,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "1679",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "1706",
@@ -1892,12 +2053,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "1706",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "1770",
@@ -1913,12 +2078,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "1770",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T06:34:23.207Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "1778",
@@ -1954,12 +2123,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "1785",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "1802",
@@ -1975,12 +2148,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "1802",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "1804",
@@ -1996,12 +2173,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "1804",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "1809",
@@ -2017,12 +2198,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "1809",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "1849",
@@ -2038,12 +2223,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "1849",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "1894",
@@ -2058,12 +2247,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "1894",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "1912",
@@ -2079,12 +2272,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "1912",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "1924",
@@ -2100,12 +2297,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "1924",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "1926",
@@ -2121,12 +2322,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "1926",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "1927",
@@ -2164,12 +2369,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "1975",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "1983",
@@ -2185,12 +2394,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "1983",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "2033",
@@ -2287,12 +2500,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "2102",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "2105",
@@ -2308,12 +2525,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "2105",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "2107",
@@ -2350,12 +2571,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "2118",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "2120",
@@ -2371,12 +2596,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "2120",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "2121",
@@ -2392,12 +2621,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "2121",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "2123",
@@ -2413,12 +2646,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "2123",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "2124",
@@ -2434,12 +2671,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "2124",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "2131",
@@ -2476,12 +2717,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "2139",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "2140",
@@ -2497,12 +2742,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "2140",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "2146",
@@ -2518,12 +2767,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "Linh12345",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-12-09T00:50:46.264Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "2154",
@@ -2580,12 +2833,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "2190",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "2196",
@@ -2601,12 +2858,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "2196",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "2227",
@@ -2622,12 +2883,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "2227",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "2243",
@@ -2643,12 +2908,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "2243",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "2247",
@@ -2706,12 +2975,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "2254",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "2267",
@@ -2727,12 +3000,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "2267",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "2268",
@@ -2768,12 +3045,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "2277",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "2284",
@@ -2933,12 +3214,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "2341",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "2342",
@@ -2954,12 +3239,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "2342",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "2344",
@@ -2975,12 +3264,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "2344",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "2351",
@@ -3079,12 +3372,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "2373",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "2374",
@@ -3100,12 +3397,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "2374",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "2380",
@@ -3121,12 +3422,15 @@
       "food_registration",
       "repair",
       "announcements",
-      "reports"
+      "reports",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "2380",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T03:54:54.599Z",
+    "updatedAt": "2026-12-31T07:46:50.197Z",
     "allowedWebIntegrations": []
   },
   {
@@ -3143,12 +3447,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "2388",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "2391",
@@ -3164,12 +3472,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "2391",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "2399",
@@ -3185,12 +3497,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "2399",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "2409",
@@ -3251,12 +3567,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "2415",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "2421",
@@ -3293,12 +3613,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "2431",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "2435",
@@ -3335,12 +3659,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "2436",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "2446",
@@ -3356,12 +3684,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "123456",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-21T04:09:40.113Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "2448",
@@ -3377,12 +3709,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "2448",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "2471",
@@ -3398,12 +3734,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "2471",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "2472",
@@ -3419,12 +3759,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "2472",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "2473",
@@ -3461,12 +3805,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "2474",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "2476",
@@ -3482,12 +3830,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "2476",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "2486",
@@ -3503,12 +3855,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "2486",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "2489",
@@ -3524,12 +3880,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "2489",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "2500",
@@ -3545,12 +3905,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "2500",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "2502",
@@ -3566,12 +3930,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "2502",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "2506",
@@ -3587,12 +3955,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "2506",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "2507",
@@ -3670,12 +4042,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "2515",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "2522",
@@ -3691,12 +4067,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "2522",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "2525",
@@ -3712,12 +4092,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "2525",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "2528",
@@ -3733,12 +4117,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "2528",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "2529",
@@ -3753,12 +4141,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "2529",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "2535",
@@ -3793,12 +4185,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "2539",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "2560",
@@ -3814,12 +4210,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "2560",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "2576",
@@ -3834,12 +4234,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "2576",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "2598",
@@ -3936,12 +4340,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "2615",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "2620",
@@ -3978,12 +4386,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "2625",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "2626",
@@ -4020,12 +4432,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "2627",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "2629",
@@ -4041,12 +4457,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "2629",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "2632",
@@ -4062,12 +4482,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "2632",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "2645",
@@ -4102,12 +4526,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "2646",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "2656",
@@ -4144,12 +4572,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "2663",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "2667",
@@ -4165,12 +4597,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "2667",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "2669",
@@ -4186,12 +4622,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "2669",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "2671",
@@ -4207,12 +4647,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "2671",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "2685",
@@ -4228,12 +4672,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "2685",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "2692",
@@ -4270,12 +4718,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "2710",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "2713",
@@ -4291,12 +4743,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "2713",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "2717",
@@ -4312,12 +4768,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "2717",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "2725",
@@ -4333,12 +4793,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "2725",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "2727",
@@ -4393,12 +4857,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "2736",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "2737",
@@ -4414,12 +4882,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "2737",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "2739",
@@ -4435,12 +4907,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "2739",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "2740",
@@ -4456,12 +4932,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "2740",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "2741",
@@ -4477,12 +4957,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "2741",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "2742",
@@ -4498,12 +4982,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "2742",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "2745",
@@ -4605,12 +5093,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "0935872780",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-21T04:24:18.048Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "2760",
@@ -4646,12 +5138,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "2765",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "2772",
@@ -4728,12 +5224,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "2781",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "2791",
@@ -4749,12 +5249,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "2791",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "2793",
@@ -4872,12 +5376,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "2809",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "2811",
@@ -4913,12 +5421,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "2816",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "2817",
@@ -4934,12 +5446,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "2817",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "2818",
@@ -4976,12 +5492,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "2819",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "2820",
@@ -5017,12 +5537,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "2822",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "2823",
@@ -5038,12 +5562,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "2823",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "2826",
@@ -5059,12 +5587,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "2826",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "2830",
@@ -5079,12 +5611,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "2830",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "2831",
@@ -5120,12 +5656,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "2834",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "2836",
@@ -5183,12 +5723,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "2839",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "2841",
@@ -5204,12 +5748,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "2841",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "2843",
@@ -5225,12 +5773,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "2843",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "2846",
@@ -5246,12 +5798,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "150691",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T14:01:38.921Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "2847",
@@ -5267,12 +5823,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "2847",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "2848",
@@ -5287,12 +5847,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "2848",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "2850",
@@ -5308,12 +5872,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "2850",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "2851",
@@ -5349,12 +5917,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "2852",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "2854",
@@ -5390,12 +5962,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "2856",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "1386",
@@ -5546,12 +6122,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "2866",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "2867",
@@ -5567,12 +6147,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "2867",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "2868",
@@ -5588,12 +6172,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "2868",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "2869",
@@ -5649,12 +6237,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "2861",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "2862",
@@ -5670,12 +6262,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "2862",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "2878",
@@ -5691,12 +6287,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "2878",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "2879",
@@ -5712,12 +6312,16 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "2879",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   },
   {
     "id": "2880",
@@ -5733,11 +6337,15 @@
       "dashboard",
       "food_registration",
       "repair",
-      "announcements"
+      "announcements",
+      "attendance",
+      "leave",
+      "gate_pass"
     ],
     "isActive": true,
     "password": "2880",
     "createdAt": "2026-11-20T02:48:53.771Z",
-    "updatedAt": "2026-11-20T02:48:53.771Z"
+    "updatedAt": "2026-12-31T07:46:50.197Z",
+    "allowedWebIntegrations": []
   }
 ]
