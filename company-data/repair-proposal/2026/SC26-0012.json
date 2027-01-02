@@ -18,7 +18,7 @@
       "isExpired": false
     }
   ],
-  "status": "pending_manager",
+  "status": "maintenance_pending",
   "steps": [
     {
       "step": 1,
@@ -38,7 +38,9 @@
       "approverId": "1867",
       "approverName": "Trương Anh Như Quỳnh",
       "approverEmail": "Quynh.truong@longkhai.com.vn",
-      "status": "pending"
+      "status": "approved",
+      "updatedAt": "2027-01-02T03:20:56.531Z",
+      "comment": "Chuyển cơ điện kiểm tra và sửa chữa"
     },
     {
       "step": 3,
@@ -56,13 +58,17 @@
       "status": "pending"
     }
   ],
-  "currentStepIndex": 1,
+  "currentStepIndex": 2,
   "createdAt": "2026-12-29T07:50:18.964Z",
-  "updatedAt": "2026-12-29T07:50:18.964Z",
+  "updatedAt": "2027-01-02T03:20:56.531Z",
   "emailRelayUrl": "https://script.google.com/macros/s/AKfycbwae17eQ6M6fj6SG3o_n3z8AdDCIdt4Ki_pqkjt4XkccWpMtb6OHSmjvvtyzPbU3_bOLQ/exec",
   "emailConfig": {
     "googleScriptUrl": "https://script.google.com/macros/s/AKfycbwae17eQ6M6fj6SG3o_n3z8AdDCIdt4Ki_pqkjt4XkccWpMtb6OHSmjvvtyzPbU3_bOLQ/exec",
     "senderName": "Cổng Thông Tin Long Khải",
     "portalBaseUrl": "https://longkhai-portal.vercel.app"
-  }
+  },
+  "managerId": "1867",
+  "managerName": "Trương Anh Như Quỳnh",
+  "managerApprovedAt": "2027-01-02T03:20:56.531Z",
+  "managerComment": "Chuyển cơ điện kiểm tra và sửa chữa"
 }
