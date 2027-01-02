@@ -1,0 +1,69 @@
+{
+  "id": "SC26-0013",
+  "employeeId": "1002",
+  "employeeName": "Trần Thị Kim Loan",
+  "department": "Phòng HCNS",
+  "location": "Phòng nước văn phòng",
+  "issueDescription": "Vòi nước nóng bị hư",
+  "status": "pending_confirmation",
+  "steps": [
+    {
+      "step": 1,
+      "title": "Bạn gửi đề xuất",
+      "roleRequired": "employee",
+      "approverId": "1002",
+      "approverName": "Trần Thị Kim Loan",
+      "status": "completed",
+      "updatedAt": "2026-12-30T06:41:44.438Z",
+      "comment": "Đã gửi đề xuất sửa chữa lên hệ thống"
+    },
+    {
+      "step": 2,
+      "title": "Trưởng bộ phận duyệt",
+      "subTitle": "qua email",
+      "roleRequired": "manager",
+      "approverId": "1867",
+      "approverName": "Trương Anh Như Quỳnh",
+      "approverEmail": "quynh.truong@longkhai.com.vn",
+      "status": "approved",
+      "updatedAt": "2026-12-31T01:36:10.628Z",
+      "comment": "Chuyển Cơ Điện sửa chữa"
+    },
+    {
+      "step": 3,
+      "title": "Cơ điện sửa chữa",
+      "roleRequired": "maintenance",
+      "status": "completed",
+      "approverId": "2409",
+      "approverName": "Trịnh Anh Tài",
+      "updatedAt": "2027-01-02T03:24:54.917Z",
+      "comment": "Đã sửa chữa xong và bàn giao cho người sử dụng"
+    },
+    {
+      "step": 4,
+      "title": "Bạn xác nhận hoàn tất",
+      "subTitle": "tab \"Theo dõi đề xuất\"",
+      "roleRequired": "creator",
+      "approverId": "1002",
+      "approverName": "Trần Thị Kim Loan",
+      "status": "pending"
+    }
+  ],
+  "currentStepIndex": 3,
+  "createdAt": "2026-12-30T06:41:44.438Z",
+  "updatedAt": "2027-01-02T03:24:54.917Z",
+  "emailRelayUrl": "https://script.google.com/macros/s/AKfycbwae17eQ6M6fj6SG3o_n3z8AdDCIdt4Ki_pqkjt4XkccWpMtb6OHSmjvvtyzPbU3_bOLQ/exec",
+  "emailConfig": {
+    "googleScriptUrl": "https://script.google.com/macros/s/AKfycbwae17eQ6M6fj6SG3o_n3z8AdDCIdt4Ki_pqkjt4XkccWpMtb6OHSmjvvtyzPbU3_bOLQ/exec",
+    "senderName": "Cổng Thông Tin Long Khải",
+    "portalBaseUrl": "https://longkhai-portal.vercel.app"
+  },
+  "managerId": "1867",
+  "managerName": "Trương Anh Như Quỳnh",
+  "managerApprovedAt": "2026-12-31T01:36:10.628Z",
+  "managerComment": "Chuyển Cơ Điện sửa chữa",
+  "maintenanceStaffId": "2409",
+  "maintenanceStaffName": "Trịnh Anh Tài",
+  "maintenanceCompletedAt": "2027-01-02T03:24:54.917Z",
+  "maintenanceNotes": "Đã hoàn tất sửa chữa"
+}
